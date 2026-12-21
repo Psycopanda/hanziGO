@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="fr" class="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#10b981" />
+<title>HanziGo — Mandarin & Survie en Chine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.19.6/dist/index.js"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    fontFamily: { sans: ['Inter','system-ui','sans-serif'], zh: ['"Noto Sans SC"','system-ui','sans-serif'] },
+    boxShadow: { 'btn':'0 4px 0 0 rgba(0,0,0,0.18)','btn-emerald':'0 4px 0 0 #059669','btn-amber':'0 4px 0 0 #d97706','btn-rose':'0 4px 0 0 #e11d48','btn-blue':'0 4px 0 0 #2563eb' }
+  }}
+};
+</script>
+<style>
+* { -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Inter', system-ui, sans-serif; overscroll-behavior-y: none; }
+.font-zh { font-family: 'Noto Sans SC', system-ui, sans-serif; }
+.btn-duo { transition: transform .08s ease, box-shadow .08s ease; }
+.btn-duo:active { transform: translateY(3px); box-shadow: 0 1px 0 0 rgba(0,0,0,0.18) !important; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes popIn { 0%{transform:scale(.95);opacity:0} 100%{transform:scale(1);opacity:1} }
+.animate-pop { animation: popIn .2s ease-out; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.animate-shake { animation: shake .25s ease-in-out; }
+.tone-1 { color:#ef4444; } .tone-2 { color:#22c55e; } .tone-3 { color:#3b82f6; } .tone-4 { color:#a855f7; } .tone-5 { color:#6b7280; }
+.spinner { border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;width:14px;height:14px;animation:spin .7s linear infinite;display:inline-block; }
+.spinner-dark { border:2px solid rgba(100,116,139,.3);border-top-color:#64748b;border-radius:50%;width:14px;height:14px;animation:spin .7s linear infinite;display:inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+ruby { ruby-position: under; ruby-align: center; font-family: 'Noto Sans SC', system-ui, sans-serif; margin: 0 .5px; line-height: 1.6; }
+ruby rt { font-size: .5em; color:#64748b; font-weight:600; font-family:'Inter',system-ui,sans-serif; line-height:1.1; }
+.dark ruby rt { color:#94a3b8; }
+ruby rt.tone-1 { color:#ef4444; } ruby rt.tone-2 { color:#22c55e; } ruby rt.tone-3 { color:#3b82f6; } ruby rt.tone-4 { color:#a855f7; } ruby rt.tone-5 { color:#6b7280; }
+.dark ruby rt.tone-5 { color:#94a3b8; }
+.ruby-punct { font-family: 'Noto Sans SC', system-ui, sans-serif; }
+.ruby-xl rt { font-size: .28em; }
+.ruby-card ruby rt { font-size: .55em; }
+
+.calligraphy-grid {
+  background-image:
+    linear-gradient(to right, rgba(148,163,184,.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148,163,184,.25) 1px, transparent 1px);
+  background-size: 50% 50%;
+}
+</style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex justify-center">
+<div id="app" class="w-full max-w-md bg-white dark:bg-slate-900 min-h-screen flex flex-col relative shadow-2xl overflow-x-hidden">
+
+<header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+  <div class="flex items-center gap-2">
+    <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white font-zh font-bold flex items-center justify-center shadow-sm text-lg">汉</div>
+    <div>
+      <h1 class="text-base font-extrabold tracking-tight leading-none">HanziGo</h1>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium" id="header-subtitle">HSK 1 · Cap sur la Chine</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-1.5">
+    <div class="flex items-center gap-1 bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 px-2 py-1 rounded-full text-xs font-bold border border-orange-200 dark:border-orange-800/50"><span>🔥</span><span id="header-streak">0</span></div>
+    <div class="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 px-2 py-1 rounded-full text-xs font-bold border border-amber-200 dark:border-amber-800/50"><span>⚡</span><span id="header-xp">0</span></div>
+    <button onclick="openSettings()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-base">⚙️</button>
+  </div>
+</header>
+
+<div id="draw-banner" class="hidden bg-gradient-to-r from-rose-500 to-pink-500 text-white px-4 py-2 text-xs font-bold flex items-center justify-between">
+  <span>✍️ Test de dessin du jour prêt (20 caractères)</span>
+  <button onclick="startDailyDrawTest()" class="underline font-extrabold ml-2">Commencer</button>
+</div>
+
+<div id="culture-banner" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 text-xs font-bold flex items-center justify-between">
+  <span>✨ Culture du jour générée !</span>
+  <button onclick="openCultureModal()" class="underline font-extrabold ml-2">Découvrir</button>
+</div>
+
+<main class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
+
+<section id="tab-home" class="space-y-4 animate-pop">
+  <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-5 text-white shadow-lg">
+    <div class="flex items-center justify-between mb-3">
+      <div><p class="text-emerald-100 text-xs font-semibold uppercase tracking-wider">Ton cap</p><h2 class="text-xl font-extrabold mt-0.5" id="home-hsk-title">HSK 1 · Leçon 1</h2></div>
+      <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl" id="home-hsk-icon">🌱</div>
+    </div>
+    <div id="home-countdown" class="text-emerald-50 text-xs font-semibold mb-3"></div>
+    <div class="space-y-1.5">
+      <div class="flex justify-between text-xs font-semibold text-emerald-50"><span id="home-progress-label">0 / 0</span><span id="home-progress-pct">0%</span></div>
+      <div class="w-full h-3 bg-black/20 rounded-full overflow-hidden"><div id="home-progress-bar" class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width:0%"></div></div>
+    </div>
+    <button onclick="continueLearning()" class="btn-duo mt-4 w-full bg-white text-emerald-700 font-extrabold py-3.5 rounded-xl shadow-btn flex items-center justify-center gap-2 text-base">Continuer →</button>
+  </div>
+
+  <div id="daily-culture-card" class="bg-amber-50 dark:bg-slate-800 border-2 border-amber-200 dark:border-amber-700/50 rounded-2xl p-4 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">✨ Culture du jour</span>
+      <span id="daily-culture-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200">—</span>
+    </div>
+    <div id="daily-culture-preview" class="space-y-1"><p class="text-xs text-slate-500">Génération en cours…</p></div>
+    <button onclick="openCultureModal()" class="mt-3 w-full text-xs font-extrabold text-amber-800 dark:text-amber-300 py-2 rounded-lg bg-amber-200/50 dark:bg-slate-700">Voir en détail →</button>
+  </div>
+
+  <div class="grid grid-cols-3 gap-2.5">
+    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 text-center"><p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400" id="stat-known">0</p><p class="text-[11px] font-semibold text-slate-500 mt-0.5">Mots connus</p></div>
+    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 text-center"><p class="text-2xl font-extrabold text-blue-600 dark:text-blue-400" id="stat-mastered">0</p><p class="text-[11px] font-semibold text-slate-500 mt-0.5">Maîtrisés</p></div>
+    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 text-center"><p class="text-2xl font-extrabold text-rose-500" id="stat-due">0</p><p class="text-[11px] font-semibold text-slate-500 mt-0.5">À revoir</p></div>
+  </div>
+
+  <!-- NOUVEAU : Écriture aléatoire d'un caractère du carnet -->
+  <button onclick="startRandomDrawFromCarnet()" class="w-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-4 rounded-2xl shadow-lg text-left flex items-center gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🎲</div>
+    <div class="flex-1"><div class="font-extrabold text-sm">Écriture aléatoire</div><div class="text-[11px] text-indigo-100">Un mot au hasard dans ton carnet</div></div>
+    <span class="text-xl">→</span>
+  </button>
+
+  <button onclick="startDailyDrawTest()" class="w-full bg-gradient-to-br from-rose-500 to-pink-500 text-white p-4 rounded-2xl shadow-lg text-left flex items-center gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">✍️</div>
+    <div class="flex-1"><div class="font-extrabold text-sm">Test de dessin du jour</div><div class="text-[11px] text-rose-100" id="home-draw-status">20 caractères à dessiner</div></div>
+    <span class="text-xl">→</span>
+  </button>
+
+  <button onclick="switchTab('chat')" class="w-full bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-4 rounded-2xl shadow-lg text-left flex items-center gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">💬</div>
+    <div class="flex-1"><div class="font-extrabold text-sm">Parler avec ton prof IA</div><div class="text-[11px] text-purple-100">Vocabulaire connu uniquement</div></div>
+    <span class="text-xl">→</span>
+  </button>
+
+  <button onclick="switchTab('revise'); startReviewSession();" class="w-full bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 p-4 rounded-2xl text-left flex items-center gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-2xl shrink-0">🧠</div>
+    <div class="flex-1"><div class="font-extrabold text-sm">Réviser mon carnet</div><div class="text-[11px] text-slate-500">Répétition espacée</div></div>
+    <span class="text-slate-400 font-bold">›</span>
+  </button>
+</section>
+
+<section id="tab-parcours" class="hidden space-y-4 animate-pop">
+  <div class="flex items-center justify-between">
+    <div><h2 class="text-xl font-extrabold">Parcours HSK</h2><p class="text-xs text-slate-500 dark:text-slate-400">Leçons courtes et progressives</p></div>
+    <button onclick="openBulkImport()" class="btn-duo bg-blue-500 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-btn-blue">＋ Ajout liste</button>
+  </div>
+  <div id="parcours-content" class="space-y-4"></div>
+</section>
+
+<section id="tab-revise" class="hidden space-y-4 animate-pop">
+  <div id="revise-intro" class="text-center py-8 space-y-4">
+    <div class="w-20 h-20 mx-auto rounded-3xl bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-4xl">🧠</div>
+    <div><h2 class="text-xl font-extrabold">Session sur mon carnet</h2><p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">Sélection prioritaire de <span id="intro-session-size" class="font-bold text-emerald-600">10</span> mots.</p></div>
+    <button onclick="startReviewSession()" class="btn-duo w-full bg-emerald-500 text-white font-extrabold py-4 rounded-2xl shadow-btn-emerald text-base">Démarrer</button>
+  </div>
+  <div id="revise-active" class="hidden space-y-3">
+    <div class="flex items-center gap-3">
+      <button onclick="quitReviewSession()" class="text-slate-400 text-xl font-bold px-1">✕</button>
+      <div class="flex-1 h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div id="revise-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div></div>
+      <span id="revise-counter" class="text-xs font-extrabold text-slate-500">1/10</span>
+    </div>
+    <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-center space-y-2">
+      <div class="flex items-center justify-between">
+        <span id="revise-cat-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600">—</span>
+        <span id="revise-mastery-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Niveau 0/5</span>
+      </div>
+      <div class="py-1 flex items-center justify-center gap-3">
+        <div id="revise-hanzi" class="text-5xl font-zh font-bold tracking-wider">你好</div>
+        <button onclick="speakCurrentReview()" class="w-11 h-11 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xl">🔊</button>
+      </div>
+      <div class="flex justify-center gap-2">
+        <button onclick="toggleReveal('pinyin')" id="btn-toggle-pinyin" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600">👁 Pinyin</button>
+        <button onclick="toggleReveal('meaning')" id="btn-toggle-meaning" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600">👁 Traduction</button>
+      </div>
+      <div id="revise-pinyin" class="hidden text-lg font-bold pt-1"></div>
+      <div id="revise-meaning" class="hidden space-y-1">
+        <p id="revise-fr" class="text-base font-extrabold text-emerald-600"></p>
+        <p id="revise-note" class="text-xs text-slate-500 italic"></p>
+        <div id="revise-example-box" class="hidden mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+          <p class="text-[10px] font-bold uppercase text-slate-400 mb-1">Exemple</p>
+          <p id="revise-example" class="text-base font-bold leading-relaxed"></p>
+          <p id="revise-example-fr" class="text-xs italic text-slate-500 mt-1"></p>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-2">
+      <button onclick="gradeCurrentCard('again')" class="btn-duo bg-rose-500 text-white py-3 px-2 rounded-xl shadow-btn-rose text-center"><div class="text-xs font-extrabold">À revoir</div><div class="text-[10px] text-rose-100 mt-0.5">Je ne sais pas</div></button>
+      <button onclick="gradeCurrentCard('medium')" class="btn-duo bg-amber-500 text-white py-3 px-2 rounded-xl shadow-btn-amber text-center"><div class="text-xs font-extrabold">Moyen</div><div class="text-[10px] text-amber-100 mt-0.5">Hésitation</div></button>
+      <button onclick="gradeCurrentCard('easy')" class="btn-duo bg-emerald-500 text-white py-3 px-2 rounded-xl shadow-btn-emerald text-center"><div class="text-xs font-extrabold">Facile</div><div class="text-[10px] text-emerald-100 mt-0.5">Maîtrisé</div></button>
+    </div>
+  </div>
+  <div id="revise-done" class="hidden text-center py-8 space-y-5 animate-pop">
+    <div class="text-6xl">🎉</div>
+    <div><h2 class="text-2xl font-extrabold text-emerald-600">Session terminée !</h2><p class="text-sm text-slate-500 mt-1">Beau travail !</p></div>
+    <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-5 py-2.5 rounded-full font-extrabold text-lg"><span>⚡</span><span id="revise-earned-xp">+50 XP</span></div>
+    <div class="space-y-2 pt-2">
+      <button onclick="startReviewSession()" class="btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-2xl shadow-btn-emerald">Refaire</button>
+      <button onclick="switchTab('home')" class="w-full py-3 rounded-2xl font-bold text-slate-600 bg-slate-100 dark:bg-slate-800">Retour</button>
+    </div>
+  </div>
+</section>
+
+<section id="tab-chat" class="hidden animate-pop flex flex-col" style="height:calc(100vh - 200px);">
+  <div class="flex items-center justify-between mb-2 shrink-0">
+    <div><h2 class="text-lg font-extrabold">Prof IA 🇨🇳</h2><p class="text-[11px] text-slate-500" id="chat-known-info">Vocabulaire connu : 0</p></div>
+    <button onclick="clearChat()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600">Effacer</button>
+  </div>
+  <div id="chat-api-warning" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-200 rounded-xl p-3 mb-2 text-xs text-amber-800 shrink-0">⚠️ Clé API manquante. Réglages ⚙️.</div>
+  <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pb-2 px-0.5"></div>
+  <div id="chat-suggestions" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 shrink-0"></div>
+  <div class="flex gap-2 pt-2 shrink-0">
+    <input id="chat-input" type="text" placeholder="Écris..." class="flex-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500" onkeydown="if(event.key==='Enter'){sendChatMessage()}">
+    <button onclick="sendChatMessage()" id="chat-send-btn" class="btn-duo bg-purple-500 text-white font-extrabold px-4 rounded-xl shadow-btn">→</button>
+  </div>
+</section>
+
+<section id="tab-notebook" class="hidden space-y-3 animate-pop">
+  <div class="flex items-center justify-between">
+    <div><h2 class="text-xl font-extrabold">Mon Carnet</h2><p class="text-xs text-slate-500"><span id="notebook-count">0</span> mots</p></div>
+    <div class="flex gap-1.5">
+      <button onclick="openBulkImport()" class="btn-duo bg-blue-500 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-btn-blue">＋ Liste</button>
+      <button onclick="openWordModal()" class="btn-duo bg-emerald-500 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-btn-emerald">＋ Mot</button>
+    </div>
+  </div>
+  <input id="notebook-search" oninput="renderNotebook()" type="search" placeholder="Rechercher…" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+  <div id="notebook-list" class="space-y-2 pb-4"></div>
+</section>
+
+</main>
+
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex items-center justify-around z-40">
+  <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center py-1 px-2 rounded-xl text-emerald-600 dark:text-emerald-400"><span class="text-xl leading-none">🏠</span><span class="text-[10px] font-bold mt-1">Accueil</span></button>
+  <button onclick="switchTab('parcours')" data-tab="parcours" class="nav-btn flex flex-col items-center py-1 px-2 rounded-xl text-slate-400"><span class="text-xl leading-none">🗺️</span><span class="text-[10px] font-bold mt-1">Parcours</span></button>
+  <button onclick="switchTab('revise')" data-tab="revise" class="nav-btn flex flex-col items-center py-1 px-2 rounded-xl text-slate-400"><span class="text-xl leading-none">🧠</span><span class="text-[10px] font-bold mt-1">Réviser</span></button>
+  <button onclick="switchTab('chat')" data-tab="chat" class="nav-btn flex flex-col items-center py-1 px-2 rounded-xl text-slate-400"><span class="text-xl leading-none">💬</span><span class="text-[10px] font-bold mt-1">Chat</span></button>
+  <button onclick="switchTab('notebook')" data-tab="notebook" class="nav-btn flex flex-col items-center py-1 px-2 rounded-xl text-slate-400"><span class="text-xl leading-none">📖</span><span class="text-[10px] font-bold mt-1">Carnet</span></button>
+</nav>
+
+<!-- MODALES -->
+<div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-pop max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">Réglages</h3><button onclick="closeSettings()" class="text-slate-400 text-xl font-bold px-2">✕</button></div>
+    <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+      <h4 class="text-sm font-extrabold">🔑 Clé API DeepSeek</h4>
+      <p class="text-[11px] text-slate-500">Stockée localement uniquement.</p>
+      <input id="setting-api-key" type="password" placeholder="sk-..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono">
+      <button onclick="saveApiKey()" class="w-full bg-purple-500 text-white text-xs font-extrabold py-2.5 rounded-xl">Enregistrer</button>
+    </div>
+    <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+      <h4 class="text-sm font-extrabold">✈️ Date de départ</h4>
+      <input id="setting-departure" type="date" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" onchange="saveDepartureDate(this.value)">
+    </div>
+    <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl divide-y divide-slate-200 dark:divide-slate-700">
+      <div class="p-4 flex items-center justify-between gap-3"><div><p class="font-bold text-sm">Coloration des tons</p></div><label class="relative inline-flex items-center cursor-pointer"><input id="setting-tone-colors" type="checkbox" class="sr-only peer" onchange="toggleToneColors(this.checked)"><div class="w-11 h-6 bg-slate-300 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div></label></div>
+      <div class="p-4 flex items-center justify-between gap-3"><div><p class="font-bold text-sm">Mode sombre</p></div><label class="relative inline-flex items-center cursor-pointer"><input id="setting-dark-mode" type="checkbox" class="sr-only peer" onchange="toggleDarkMode(this.checked)"><div class="w-11 h-6 bg-slate-300 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div></label></div>
+      <div class="p-4 flex items-center justify-between gap-3"><div><p class="font-bold text-sm">Mots par session</p></div><div class="flex bg-slate-200 dark:bg-slate-700 p-1 rounded-xl"><button onclick="setSessionSize(10)" id="size-btn-10" class="px-3 py-1 rounded-lg text-xs font-extrabold">10</button><button onclick="setSessionSize(15)" id="size-btn-15" class="px-3 py-1 rounded-lg text-xs font-extrabold">15</button><button onclick="setSessionSize(20)" id="size-btn-20" class="px-3 py-1 rounded-lg text-xs font-extrabold">20</button></div></div>
+    </div>
+    <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+      <h3 class="text-sm font-extrabold">Sauvegarde</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="exportData()" class="btn-duo bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold py-3 rounded-xl shadow-btn">⬇️ Exporter</button>
+        <label class="btn-duo bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl shadow-btn-emerald cursor-pointer">⬆️ Importer<input type="file" accept=".json" class="hidden" onchange="importData(event)"></label>
+      </div>
+    </div>
+    <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-3"><div><p class="font-bold text-sm text-rose-700">Réinitialiser</p></div><button onclick="openResetModal()" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-rose-500 text-white">Effacer</button></div>
+  </div>
+</div>
+
+<div id="learn-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+  <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-3 animate-pop max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 id="learn-modal-title" class="text-lg font-extrabold">Leçon</h3>
+      <button onclick="closeLearnModal()" class="text-slate-400 text-xl font-bold px-2">✕</button>
+    </div>
+    <div id="learn-modal-body"></div>
+  </div>
+</div>
+
+<div id="draw-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+  <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-3 animate-pop max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 id="draw-modal-title" class="text-lg font-extrabold">Test de dessin</h3>
+      <button onclick="closeDrawModal()" class="text-slate-400 text-xl font-bold px-2">✕</button>
+    </div>
+    <div id="draw-modal-body"></div>
+  </div>
+</div>
+
+<div id="culture-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 space-y-3 animate-pop max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <div><span id="culture-modal-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-800">—</span><h3 id="culture-modal-title" class="text-lg font-extrabold mt-1">Culture du jour</h3></div>
+      <button onclick="closeCultureModal()" class="text-slate-400 text-xl font-bold px-2">✕</button>
+    </div>
+    <div id="culture-modal-body" class="space-y-3"></div>
+    <div class="flex gap-2 pt-2 flex-wrap">
+      <button id="culture-modal-audio" class="flex-1 btn-duo bg-blue-500 text-white text-xs font-extrabold py-3 rounded-xl shadow-btn-blue">🔊 Écouter</button>
+      <button id="culture-modal-add" class="flex-1 btn-duo bg-emerald-500 text-white text-xs font-extrabold py-3 rounded-xl shadow-btn-emerald">＋ Carnet</button>
+      <button onclick="forceRegenerateCulture()" class="w-full btn-duo bg-amber-500 text-white text-xs font-extrabold py-2.5 rounded-xl">🔄 Régénérer par IA</button>
+    </div>
+  </div>
+</div>
+
+<div id="word-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 space-y-3 animate-pop max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between"><h3 id="word-modal-title" class="text-lg font-extrabold">Ajouter un mot</h3><button onclick="closeWordModal()" class="text-slate-400 text-xl font-bold px-2">✕</button></div>
+    <form onsubmit="saveWordForm(event)" class="space-y-3">
+      <input type="hidden" id="word-id">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div><label class="text-xs font-bold text-slate-500">Hanzi *</label><input id="word-hanzi" required placeholder="谢谢" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-zh text-lg"></div>
+        <div><label class="text-xs font-bold text-slate-500">Pinyin *</label><input id="word-pinyin" required placeholder="xiè xie" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>
+      </div>
+      <div><label class="text-xs font-bold text-slate-500">Traduction *</label><input id="word-fr" required placeholder="Merci" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>
+      <div><label class="text-xs font-bold text-slate-500">Catégorie</label><select id="word-cat" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="quotidien">Quotidien</option><option value="voyage">Voyage</option><option value="restaurant">Restaurant</option><option value="argent">Argent</option><option value="culture">Culture</option><option value="custom">Perso</option></select></div>
+      <div><label class="text-xs font-bold text-slate-500">Note</label><input id="word-note" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>
+      <div class="flex gap-2 pt-2"><button type="button" onclick="closeWordModal()" class="flex-1 py-3 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 text-sm">Annuler</button><button type="submit" class="btn-duo flex-1 py-3 rounded-xl font-extrabold bg-emerald-500 text-white shadow-btn-emerald text-sm">Enregistrer</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="bulk-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 space-y-3 animate-pop max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">Ajouter une liste</h3><button onclick="closeBulkImport()" class="text-slate-400 text-xl font-bold px-2">✕</button></div>
+    <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl p-3 text-xs text-blue-800 dark:text-blue-300">
+      <p class="font-bold mb-1">Colle juste les caractères chinois (un par ligne) :</p>
+      <code class="block font-mono text-[11px] bg-white/60 dark:bg-slate-900/60 rounded p-2 mt-1.5">微信
+支付宝
+扫码</code>
+    </div>
+    <textarea id="bulk-textarea" rows="8" placeholder="微信&#10;支付宝&#10;扫码" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+    <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3 space-y-2">
+      <p class="text-xs font-bold text-amber-800 dark:text-amber-300">📅 Quota IA journalier</p>
+      <p id="batch-quota-status" class="text-[11px] text-amber-700 dark:text-amber-400">—</p>
+      <button onclick="forceBatchNow()" id="bulk-force-btn" class="w-full text-xs font-bold bg-amber-500 text-white py-2 rounded-xl">🚀 Forcer un appel IA maintenant</button>
+    </div>
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="closeBulkImport()" class="flex-1 py-3 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 text-sm">Annuler</button>
+      <button onclick="processBulkImport()" id="bulk-import-btn" class="btn-duo flex-1 py-3 rounded-xl font-extrabold bg-blue-500 text-white shadow-btn-blue text-sm">Analyser & ajouter</button>
+    </div>
+  </div>
+</div>
+
+<div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+  <div class="w-full max-w-xs bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-4 text-center animate-pop">
+    <div class="text-4xl">⚠️</div>
+    <div><h3 class="text-lg font-extrabold">Tout réinitialiser ?</h3><p class="text-xs text-slate-500 mt-1">Progression, XP, série et carnet effacés. La clé API est conservée.</p></div>
+    <div class="flex gap-2"><button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-sm">Annuler</button><button onclick="confirmReset()" class="flex-1 py-2.5 rounded-xl font-extrabold bg-rose-500 text-white text-sm">Confirmer</button></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
+</div>
+
+<script>
+const CHAT_RETENTION_MS = 24 * 60 * 60 * 1000;
+const CHAT_CONTEXT_LIMIT = 15;
+const CHAT_STORAGE_LIMIT = 100;
+const DEFAULT_DEEPSEEK_KEY = "";
+
+// ---------- DONNÉES HSK ----------
+const HSK1_RAW = `你好|nǐ hǎo|Bonjour|Salutation universelle
+谢谢|xiè xie|Merci|Merci à toi : 谢谢你
+不客气|bú kè qi|De rien|Réponse à 谢谢
+对不起|duì bu qǐ|Désolé|Excuse sincère
+没关系|méi guān xi|Ce n'est rien|Réponse à 对不起
+请问|qǐng wèn|Excusez-moi de demander|
+请|qǐng|S'il vous plaît|
+再见|zài jiàn|Au revoir|À se revoir
+欢迎|huān yíng|Bienvenue|
+是|shì|Être|Je suis : 我是
+不|bù|Non / Ne pas|Négation
+对|duì|Correct / Oui|
+好|hǎo|Bien / Bon|
+很|hěn|Très|
+太|tài|Trop|Trop cher : 太贵了
+我|wǒ|Je / Moi|
+你|nǐ|Tu / Toi|
+他|tā|Il / Lui|
+她|tā|Elle|
+我们|wǒ men|Nous|
+你们|nǐ men|Vous (pluriel)|
+他们|tā men|Ils|
+这|zhè|Ceci / Ce|
+那|nà|Cela / Ce|
+哪|nǎ|Où / Lequel|
+谁|shéi|Qui|
+什么|shén me|Quoi / Que|
+怎么|zěn me|Comment|
+多少|duō shao|Combien|
+几|jǐ|Combien (petit nombre)|
+一|yī|Un|
+二|èr|Deux|
+三|sān|Trois|
+四|sì|Quatre|
+五|wǔ|Cinq|
+六|liù|Six|
+七|qī|Sept|
+八|bā|Huit|
+九|jiǔ|Neuf|
+十|shí|Dix|
+百|bǎi|Cent|
+两|liǎng|Deux (avec classif.)|
+爸爸|bà ba|Papa|
+妈妈|mā ma|Maman|
+哥哥|gē ge|Grand frère|
+姐姐|jiě jie|Grande sœur|
+弟弟|dì di|Petit frère|
+妹妹|mèi mei|Petite sœur|
+家|jiā|Maison / Famille|
+人|rén|Personne|
+朋友|péng you|Ami|
+孩子|hái zi|Enfant|
+今天|jīn tiān|Aujourd'hui|
+明天|míng tiān|Demain|
+昨天|zuó tiān|Hier|
+现在|xiàn zài|Maintenant|
+年|nián|Année|
+月|yuè|Mois / Lune|
+日|rì|Jour / Soleil|
+星期|xīng qī|Semaine|
+点|diǎn|Heure / Point|
+分钟|fēn zhōng|Minute|
+小时|xiǎo shí|Heure (durée)|
+早上|zǎo shang|Le matin|
+下午|xià wǔ|Après-midi|
+晚上|wǎn shang|Le soir|
+吃|chī|Manger|
+喝|hē|Boire|
+米饭|mǐ fàn|Riz cuit|
+菜|cài|Plat / Légume|
+水果|shuǐ guǒ|Fruit|
+苹果|píng guǒ|Pomme|
+水|shuǐ|Eau|
+茶|chá|Thé|
+咖啡|kā fēi|Café|
+饭|fàn|Repas / Riz|
+面包|miàn bāo|Pain|
+鸡蛋|jī dàn|Œuf|
+牛奶|niú nǎi|Lait|
+学校|xué xiào|École|
+商店|shāng diàn|Magasin|
+医院|yī yuàn|Hôpital|
+饭店|fàn diàn|Restaurant / Hôtel|
+机场|jī chǎng|Aéroport|
+中国|Zhōng guó|Chine|
+美国|Měi guó|États-Unis|
+北京|Běi jīng|Pékin|
+上海|Shàng hǎi|Shanghai|
+厕所|cè suǒ|Toilettes|
+去|qù|Aller|
+来|lái|Venir|
+回|huí|Retourner|
+做|zuò|Faire|
+工作|gōng zuò|Travailler|
+学习|xué xí|Étudier|
+睡觉|shuì jiào|Dormir|
+知道|zhī dào|Savoir|
+认识|rèn shi|Connaître|
+喜欢|xǐ huan|Aimer (apprécier)|
+爱|ài|Aimer (amour)|
+想|xiǎng|Vouloir / Penser|
+要|yào|Vouloir|
+会|huì|Savoir / Pouvoir|
+能|néng|Pouvoir|
+看|kàn|Regarder / Voir|
+听|tīng|Écouter / Entendre|
+说|shuō|Parler / Dire|
+读|dú|Lire|
+写|xiě|Écrire|
+买|mǎi|Acheter|
+卖|mài|Vendre|
+打电话|dǎ diàn huà|Téléphoner|
+打|dǎ|Frapper / Jouer|
+看见|kàn jiàn|Voir|
+听见|tīng jiàn|Entendre|
+告诉|gào su|Dire / Informer|
+问|wèn|Demander|
+回答|huí dá|Répondre|
+帮助|bāng zhù|Aider|
+大|dà|Grand|
+小|xiǎo|Petit|
+多|duō|Beaucoup|
+少|shǎo|Peu|
+冷|lěng|Froid|
+热|rè|Chaud|
+高兴|gāo xìng|Content|
+累|lèi|Fatigué|
+新|xīn|Nouveau|
+旧|jiù|Vieux|
+贵|guì|Cher|
+便宜|pián yi|Pas cher|
+长|cháng|Long|
+短|duǎn|Court|
+高|gāo|Grand (taille)|
+男|nán|Homme / Masculin|
+女|nǚ|Femme / Féminin`;
+
+const HSK2_RAW = `帮|bāng|Aider|
+帮忙|bāng máng|Aider|
+等|děng|Attendre|
+找|zhǎo|Chercher / Trouver|
+走|zǒu|Marcher / Partir|
+坐|zuò|S'asseoir / Prendre|
+跑步|pǎo bù|Courir|
+游泳|yóu yǒng|Nager|
+唱歌|chàng gē|Chanter|
+跳舞|tiào wǔ|Danser|
+玩|wán|Jouer / S'amuser|
+休息|xiū xi|Se reposer|
+已经|yǐ jīng|Déjà|
+时候|shí hou|Moment|
+以前|yǐ qián|Avant|
+以后|yǐ hòu|Après|
+刚才|gāng cái|Tout à l'heure|
+分|fēn|Minute|
+秒|miǎo|Seconde|
+天|tiān|Jour / Ciel|
+周|zhōu|Semaine|
+早|zǎo|Tôt|
+车|chē|Véhicule / Voiture|
+汽车|qì chē|Voiture|
+火车|huǒ chē|Train|
+飞机|fēi jī|Avion|
+自行车|zì xíng chē|Vélo|
+地铁|dì tiě|Métro|
+公共汽车|gōng gòng qì chē|Bus|
+出租车|chū zū chē|Taxi|
+票|piào|Billet|
+旅游|lǚ yóu|Voyager / Tourisme|
+面条|miàn tiáo|Nouilles|
+蛋糕|dàn gāo|Gâteau|
+肉|ròu|Viande|
+牛肉|niú ròu|Bœuf|
+猪肉|zhū ròu|Porc|
+鸡肉|jī ròu|Poulet|
+鱼|yú|Poisson|
+蔬菜|shū cài|Légumes|
+西瓜|xī guā|Pastèque|
+葡萄|pú tao|Raisin|
+香蕉|xiāng jiāo|Banane|
+汤|tāng|Soupe|
+服务员|fú wù yuán|Serveur|
+菜单|cài dān|Menu|
+点菜|diǎn cài|Commander|
+碗|wǎn|Bol|
+筷子|kuài zi|Baguettes|
+杯子|bēi zi|Verre / Tasse|
+盘子|pán zi|Assiette|
+买单|mǎi dān|L'addition|
+结账|jié zhàng|Payer|
+好吃|hǎo chī|Délicieux (manger)|
+好喝|hǎo hē|Délicieux (boire)|
+味道|wèi dào|Goût / Saveur|
+辣|là|Épicé|
+钱|qián|Argent|
+块|kuài|Yuan (familier)|
+元|yuán|Yuan (formel)|
+商场|shāng chǎng|Centre commercial|
+超市|chāo shì|Supermarché|
+市场|shì chǎng|Marché|
+零钱|líng qián|Monnaie|
+信用卡|xìn yòng kǎ|Carte de crédit|
+现金|xiàn jīn|Espèces|
+身体|shēn tǐ|Corps|
+头|tóu|Tête|
+眼睛|yǎn jing|Yeux|
+耳朵|ěr duo|Oreilles|
+鼻子|bí zi|Nez|
+嘴巴|zuǐ ba|Bouche|
+手|shǒu|Main|
+脚|jiǎo|Pied|
+医生|yī shēng|Médecin|
+药|yào|Médicament|
+药店|yào diàn|Pharmacie|
+生病|shēng bìng|Tomber malade|
+感冒|gǎn mào|Rhume|
+快乐|kuài lè|Heureux|
+难过|nán guò|Triste|
+生气|shēng qì|En colère|
+害怕|hài pà|Avoir peur|
+紧张|jǐn zhāng|Nerveux|
+舒服|shū fu|Confortable|
+忙|máng|Occupé|
+闲|xián|Libre / Oisif|
+难|nán|Difficile|
+容易|róng yì|Facile|
+快|kuài|Rapide|
+慢|màn|Lent|
+重要|zhòng yào|Important|
+事情|shì qing|Chose / Affaire|
+问题|wèn tí|Question / Problème|
+意思|yì si|Sens / Signification|
+办法|bàn fǎ|Méthode / Solution|
+故事|gù shi|Histoire|
+消息|xiāo xi|Nouvelle / Info|
+新闻|xīn wén|Actualités|
+报纸|bào zhǐ|Journal|
+杂志|zá zhì|Magazine|
+电影|diàn yǐng|Film|
+电视|diàn shì|Télévision|
+音乐|yīn yuè|Musique|
+歌|gē|Chanson|
+也|yě|Aussi|
+都|dōu|Tous / Tout|
+还|hái|Encore / Aussi|
+就|jiù|Alors / Juste|
+才|cái|Seulement|
+再|zài|Encore / De nouveau|
+又|yòu|De nouveau|
+一直|yī zhí|Toujours / Tout droit|
+经常|jīng cháng|Souvent|
+有时候|yǒu shí hou|Parfois|
+每天|měi tiān|Chaque jour|
+因为|yīn wèi|Parce que|
+所以|suǒ yǐ|Donc|
+但是|dàn shì|Mais|
+干净|gān jìng|Propre|
+安静|ān jìng|Calme|
+热闹|rè nao|Animé|
+有名|yǒu míng|Célèbre|
+奇怪|qí guài|Étrange|
+方便|fāng biàn|Pratique|
+安全|ān quán|Sûr|
+危险|wēi xiǎn|Dangereux|
+必须|bì xū|Il faut|
+应该|yīng gāi|Devoir|`;
+
+const HSK3_RAW = `参加|cān jiā|Participer|
+长城|Cháng chéng|Grande Muraille|
+成功|chéng gōng|Succès|
+成为|chéng wéi|Devenir|
+除了|chú le|Sauf / À part|
+船|chuán|Bateau|
+词典|cí diǎn|Dictionnaire|
+聪明|cōng ming|Intelligent|
+打扫|dǎ sǎo|Nettoyer|
+大概|dà gài|Environ|
+大家|dà jiā|Tout le monde|
+当然|dāng rán|Bien sûr|
+到处|dào chù|Partout|
+到底|dào dǐ|Au fond|
+地方|dì fang|Endroit|
+地球|dì qiú|Terre|
+地图|dì tú|Carte|
+电梯|diàn tī|Ascenseur|
+动物|dòng wù|Animal|
+锻炼|duàn liàn|Faire du sport|
+饿|è|Affamé|
+而且|ér qiě|De plus|
+发现|fā xiàn|Découvrir|
+发音|fā yīn|Prononciation|
+放心|fàng xīn|Être rassuré|
+复习|fù xí|Réviser|
+附近|fù jìn|À proximité|
+感兴趣|gǎn xìng qù|Intéressé|
+个子|gè zi|Taille|
+根据|gēn jù|Selon|
+跟|gēn|Avec|
+更|gèng|Plus|
+公园|gōng yuán|Parc|
+刮风|guā fēng|Vent|
+关|guān|Fermer|
+关系|guān xì|Relation|
+关心|guān xīn|Se soucier|
+关于|guān yú|À propos de|
+国家|guó jiā|Pays|
+过去|guò qù|Passé|
+汉语|Hàn yǔ|Chinois (langue)|
+好像|hǎo xiàng|Sembler|
+号码|hào mǎ|Numéro|
+河|hé|Rivière|
+后来|hòu lái|Plus tard|
+护照|hù zhào|Passeport|
+花|huā|Fleur|
+画|huà|Peindre|
+坏|huài|Mauvais|
+环境|huán jìng|Environnement|
+换|huàn|Changer|
+会议|huì yì|Réunion|
+或者|huò zhě|Ou|
+几乎|jī hū|Presque|
+机会|jī huì|Opportunité|
+记得|jì de|Se souvenir|
+季节|jì jié|Saison|
+检查|jiǎn chá|Vérifier|
+简单|jiǎn dān|Simple|
+健康|jiàn kāng|Santé|
+见面|jiàn miàn|Se rencontrer|
+讲|jiǎng|Parler|
+教|jiāo|Enseigner|
+接|jiē|Recevoir|
+街道|jiē dào|Rue|
+节目|jié mù|Programme|
+节日|jié rì|Fête|
+结婚|jié hūn|Se marier|
+结束|jié shù|Finir|
+解决|jiě jué|Résoudre|
+借|jiè|Emprunter|
+经过|jīng guò|Passer par|
+经理|jīng lǐ|Directeur|
+久|jiǔ|Longtemps|
+句子|jù zi|Phrase|
+决定|jué dìng|Décider|
+觉得|jué de|Penser / Trouver|
+可爱|kě ài|Mignon|
+渴|kě|Assoiffé|
+刻|kè|Quart d'heure|
+客人|kè rén|Invité / Client|
+空调|kōng tiáo|Climatisation|
+口|kǒu|Bouche|
+哭|kū|Pleurer|
+裤子|kù zi|Pantalon|
+蓝|lán|Bleu|
+离开|lí kāi|Partir|
+礼物|lǐ wù|Cadeau|
+历史|lì shǐ|Histoire|
+脸|liǎn|Visage|
+练习|liàn xí|S'entraîner|
+凉快|liáng kuai|Frais|
+了解|liǎo jiě|Comprendre|
+邻居|lín jū|Voisin|
+留学|liú xué|Étudier à l'étranger|
+楼梯|lóu tī|Escalier|
+绿|lǜ|Vert|
+马|mǎ|Cheval|
+马上|mǎ shàng|Tout de suite|
+满意|mǎn yì|Satisfait|
+帽子|mào zi|Chapeau|
+明白|míng bai|Comprendre|
+拿|ná|Prendre|
+奶奶|nǎi nai|Grand-mère paternelle|
+南|nán|Sud|
+年级|nián jí|Année scolaire|
+年轻|nián qīng|Jeune|
+鸟|niǎo|Oiseau|
+努力|nǔ lì|Effort|
+爬山|pá shān|Grimper|
+胖|pàng|Gros|
+皮鞋|pí xié|Chaussures en cuir|
+瓶子|píng zi|Bouteille|
+其实|qí shí|En fait|
+其他|qí tā|Autre|
+清楚|qīng chu|Clair|
+请假|qǐng jià|Demander un congé|
+秋|qiū|Automne|
+裙子|qún zi|Jupe|
+然后|rán hòu|Ensuite|
+热情|rè qíng|Chaleureux|
+认为|rèn wéi|Considérer|
+认真|rèn zhēn|Sérieux|
+如果|rú guǒ|Si|
+伞|sǎn|Parapluie|
+上网|shàng wǎng|Naviguer sur Internet|
+声音|shēng yīn|Son / Voix|
+世界|shì jiè|Monde|
+试|shì|Essayer|
+瘦|shòu|Mince|
+叔叔|shū shu|Oncle|
+树|shù|Arbre|
+数学|shù xué|Mathématiques|
+刷牙|shuā yá|Se brosser les dents|
+双|shuāng|Paire|
+水平|shuǐ píng|Niveau|
+司机|sī jī|Chauffeur|
+太阳|tài yáng|Soleil|
+糖|táng|Sucre|
+特别|tè bié|Spécial|
+疼|téng|Avoir mal|
+提高|tí gāo|Améliorer|
+体育|tǐ yù|Sport|
+甜|tián|Sucré|
+条|tiáo|Classificateur long|
+同意|tóng yì|Être d'accord|
+头发|tóu fa|Cheveux|
+突然|tū rán|Soudain|
+图书馆|tú shū guǎn|Bibliothèque|
+腿|tuǐ|Jambe|
+完成|wán chéng|Terminer|
+万|wàn|Dix mille|
+忘记|wàng jì|Oublier|
+为|wèi|Pour|
+为了|wèi le|Afin de|
+位|wèi|Classificateur personnes|
+文化|wén huà|Culture|
+西|xī|Ouest|
+夏|xià|Été|
+先|xiān|D'abord|
+相同|xiāng tóng|Identique|
+相信|xiāng xìn|Croire|
+像|xiàng|Ressembler|
+向|xiàng|Vers|
+小心|xiǎo xīn|Attention|
+校长|xiào zhǎng|Directeur d'école|
+新鲜|xīn xiān|Frais|
+行李箱|xíng li xiāng|Valise|
+需要|xū yào|Avoir besoin|
+选择|xuǎn zé|Choisir|
+要求|yāo qiú|Exiger|
+爷爷|yé ye|Grand-père paternel|
+一般|yī bān|Généralement|
+一边|yī biān|D'un côté|
+一定|yī dìng|Certainement|
+一共|yī gòng|En tout|
+一样|yī yàng|Pareil|
+以上|yǐ shàng|Au-dessus|
+饮料|yǐn liào|Boisson|
+影响|yǐng xiǎng|Influence|
+用|yòng|Utiliser|
+游戏|yóu xì|Jeu|
+遇到|yù dào|Rencontrer|
+愿意|yuàn yì|Vouloir bien|
+月亮|yuè liang|Lune|
+越|yuè|Plus|
+准备|zhǔn bèi|Préparer|`;
+
+const HSK4_RAW = `爱情|ài qíng|Amour|
+安排|ān pái|Organiser|
+按时|àn shí|À l'heure|
+按照|àn zhào|Selon|
+百分之|bǎi fēn zhī|Pour cent|
+办理|bàn lǐ|Traiter|
+保护|bǎo hù|Protéger|
+保证|bǎo zhèng|Garantir|
+报名|bào míng|S'inscrire|
+抱歉|bào qiàn|Désolé|
+比如|bǐ rú|Par exemple|
+标准|biāo zhǔn|Standard|
+表示|biǎo shì|Exprimer|
+表扬|biǎo yáng|Féliciter|
+不得不|bù dé bù|Devoir absolument|
+不管|bù guǎn|Peu importe|
+不过|bù guò|Cependant|
+不仅|bù jǐn|Non seulement|
+部分|bù fen|Partie|
+擦|cā|Essuyer|
+猜|cāi|Deviner|
+材料|cái liào|Matériau|
+参观|cān guān|Visiter|
+餐厅|cān tīng|Restaurant|
+尝|cháng|Goûter|
+超过|chāo guò|Dépasser|
+成熟|chéng shú|Mûr|
+诚实|chéng shí|Honnête|
+乘坐|chéng zuò|Prendre (transport)|
+程度|chéng dù|Degré|
+吃惊|chī jīng|Surpris|
+重新|chóng xīn|À nouveau|
+抽烟|chōu yān|Fumer|
+出差|chū chāi|Voyage d'affaires|
+出发|chū fā|Partir|
+出生|chū shēng|Naître|
+出现|chū xiàn|Apparaître|
+厨房|chú fáng|Cuisine|
+窗户|chuāng hu|Fenêtre|
+词语|cí yǔ|Mot|
+从来|cóng lái|Jamais|
+粗心|cū xīn|Négligent|
+存|cún|Stocker|
+错误|cuò wù|Erreur|
+答案|dá àn|Réponse|
+打扮|dǎ ban|S'habiller|
+打扰|dǎ rǎo|Déranger|
+打印|dǎ yìn|Imprimer|
+打招呼|dǎ zhāo hu|Saluer|
+打折|dǎ zhé|Faire une réduction|
+打针|dǎ zhēn|Faire une piqûre|
+大概|dà gài|Environ|
+大使馆|dà shǐ guǎn|Ambassade|
+大约|dà yuē|Environ|
+代表|dài biǎo|Représentant|
+代替|dài tì|Remplacer|
+当|dāng|Quand|
+当时|dāng shí|À ce moment|
+刀|dāo|Couteau|
+导游|dǎo yóu|Guide touristique|
+道歉|dào qiàn|S'excuser|
+得意|dé yì|Content|
+登机牌|dēng jī pái|Carte d'embarquement|
+地点|dì diǎn|Lieu|
+地址|dì zhǐ|Adresse|
+调查|diào chá|Enquêter|
+掉|diào|Tomber|
+丢|diū|Perdre|
+动作|dòng zuò|Action|
+堵车|dǔ chē|Embouteillage|
+肚子|dù zi|Ventre|
+短信|duǎn xìn|SMS|
+断|duàn|Cassé|
+对话|duì huà|Dialogue|
+对面|duì miàn|En face|
+对于|duì yú|Concernant|
+多数|duō shù|Majorité|
+发抖|fā dǒu|Trembler|
+发展|fā zhǎn|Développer|
+法律|fǎ lǜ|Loi|
+翻译|fān yì|Traduire|
+烦恼|fán nǎo|Souci|
+反对|fǎn duì|S'opposer|
+方面|fāng miàn|Aspect|
+方向|fāng xiàng|Direction|
+房东|fáng dōng|Propriétaire|
+放弃|fàng qì|Abandonner|
+放松|fàng sōng|Se détendre|
+非常|fēi cháng|Très|
+费|fèi|Frais|
+费用|fèi yòng|Frais|
+分别|fēn bié|Séparément|
+丰富|fēng fù|Riche|
+风景|fēng jǐng|Paysage|
+否则|fǒu zé|Sinon|
+符合|fú hé|Correspondre|
+付款|fù kuǎn|Payer|
+负责|fù zé|Responsable|
+复印|fù yìn|Photocopier|
+复杂|fù zá|Complexe|
+父亲|fù qīn|Père|
+感觉|gǎn jué|Sentir|`;
+
+const HSK5_RAW = `安慰|ān wèi|Consoler|
+把握|bǎ wò|Saisir / Confiance|
+摆|bǎi|Placer|
+傍晚|bàng wǎn|Soir|
+包括|bāo kuò|Inclure|
+宝贵|bǎo guì|Précieux|
+保存|bǎo cún|Conserver|
+报道|bào dào|Rapport|
+报告|bào gào|Rapport|
+悲观|bēi guān|Pessimiste|
+本科|běn kē|Licence|
+本来|běn lái|À l'origine|
+本质|běn zhì|Essence|
+比例|bǐ lì|Proportion|
+彼此|bǐ cǐ|L'un l'autre|
+必然|bì rán|Nécessairement|
+必要|bì yào|Nécessaire|
+毕竟|bì jìng|Après tout|
+避免|bì miǎn|Éviter|
+编辑|biān jí|Éditeur|
+鞭炮|biān pào|Pétards|
+辩论|biàn lùn|Débat|
+标点|biāo diǎn|Ponctuation|
+标志|biāo zhì|Signe|
+表达|biǎo dá|Exprimer|
+表面|biǎo miàn|Surface|
+表情|biǎo qíng|Expression|
+表现|biǎo xiàn|Performance|
+冰激凌|bīng jī líng|Glace|
+病毒|bìng dú|Virus|
+玻璃|bō li|Verre|
+播放|bō fàng|Diffuser|
+博物馆|bó wù guǎn|Musée|
+不安|bù ān|Inquiet|
+不断|bù duàn|Continuellement|
+不禁|bù jīn|Ne pas pouvoir s'empêcher|
+补偿|bǔ cháng|Compenser|
+步骤|bù zhòu|Étape|
+部门|bù mén|Département|
+财产|cái chǎn|Propriété|
+采访|cǎi fǎng|Interviewer|
+采取|cǎi qǔ|Adopter|
+彩虹|cǎi hóng|Arc-en-ciel|
+参考|cān kǎo|Consulter|
+参与|cān yǔ|Participer|
+惭愧|cán kuì|Honteux|
+操场|cāo chǎng|Terrain de sport|
+操心|cāo xīn|S'inquiéter|
+测验|cè yàn|Test|
+曾经|céng jīng|Autrefois|
+差别|chā bié|Différence|
+插|chā|Insérer|
+拆|chāi|Démonter|
+产品|chǎn pǐn|Produit|
+产生|chǎn shēng|Produire|
+长途|cháng tú|Longue distance|
+常识|cháng shí|Bon sens|
+超级|chāo jí|Super|
+成就|chéng jiù|Réussite|
+成立|chéng lì|Fonder|
+成人|chéng rén|Adulte|
+成语|chéng yǔ|Idiotisme|
+成长|chéng zhǎng|Grandir|
+诚恳|chéng kěn|Sincère|
+承担|chéng dān|Assumer|
+承认|chéng rèn|Reconnaître|
+承受|chéng shòu|Supporter|
+程序|chéng xù|Programme|
+吃亏|chī kuī|Être perdant|
+充分|chōng fèn|Suffisant|
+充满|chōng mǎn|Rempli|
+重复|chóng fù|Répéter|
+崇拜|chóng bài|Admirer|
+抽屉|chōu ti|Tiroir|
+抽象|chōu xiàng|Abstrait|
+丑|chǒu|Laid|
+臭|chòu|Puanteur|
+出版|chū bǎn|Publier|
+出色|chū sè|Excellent|
+出席|chū xí|Assister|
+初级|chū jí|Débutant|
+除非|chú fēi|À moins que|
+传播|chuán bō|Diffuser|
+传染|chuán rǎn|Contagion|
+传说|chuán shuō|Légende|
+传统|chuán tǒng|Tradition|
+窗帘|chuāng lián|Rideau|
+创造|chuàng zào|Créer|
+词汇|cí huì|Vocabulaire|
+此外|cǐ wài|De plus|
+次要|cì yào|Secondaire|
+匆忙|cōng máng|Pressé|
+从此|cóng cǐ|Désormais|
+从而|cóng ér|Ainsi|
+从前|cóng qián|Autrefois|
+从事|cóng shì|Exercer|`;
+
+const SENTENCE_LIBRARY = [
+  { zh: "我喝茶", tokens: ["我", "喝", "茶"], fr: "Je bois du thé" },
+  { zh: "我吃饭", tokens: ["我", "吃", "饭"], fr: "Je mange" },
+  { zh: "我喝水", tokens: ["我", "喝", "水"], fr: "Je bois de l'eau" },
+  { zh: "我去北京", tokens: ["我", "去", "北京"], fr: "Je vais à Pékin" },
+  { zh: "我去中国", tokens: ["我", "去", "中国"], fr: "Je vais en Chine" },
+  { zh: "我买水果", tokens: ["我", "买", "水果"], fr: "J'achète des fruits" },
+  { zh: "我喜欢茶", tokens: ["我", "喜欢", "茶"], fr: "J'aime le thé" },
+  { zh: "我喜欢吃水果", tokens: ["我", "喜欢", "吃", "水果"], fr: "J'aime manger des fruits" },
+  { zh: "爸爸喝茶", tokens: ["爸爸", "喝", "茶"], fr: "Papa boit du thé" },
+  { zh: "妈妈吃饭", tokens: ["妈妈", "吃", "饭"], fr: "Maman mange" },
+  { zh: "我是中国人", tokens: ["我", "是", "中国", "人"], fr: "Je suis chinois" },
+  { zh: "他有朋友", tokens: ["他", "有", "朋友"], fr: "Il a des amis" },
+  { zh: "我要喝茶", tokens: ["我", "要", "喝", "茶"], fr: "Je veux boire du thé" },
+  { zh: "我要去中国", tokens: ["我", "要", "去", "中国"], fr: "Je veux aller en Chine" },
+  { zh: "我不喝茶", tokens: ["我", "不", "喝", "茶"], fr: "Je ne bois pas de thé" },
+  { zh: "我很好", tokens: ["我", "很", "好"], fr: "Je vais très bien" },
+  { zh: "我喜欢中国", tokens: ["我", "喜欢", "中国"], fr: "J'aime la Chine" },
+  { zh: "我想去北京", tokens: ["我", "想", "去", "北京"], fr: "Je veux aller à Pékin" },
+  { zh: "我们要去中国", tokens: ["我们", "要", "去", "中国"], fr: "Nous voulons aller en Chine" },
+  { zh: "他们喝茶", tokens: ["他们", "喝", "茶"], fr: "Ils boivent du thé" },
+  { zh: "她喜欢喝咖啡", tokens: ["她", "喜欢", "喝", "咖啡"], fr: "Elle aime boire du café" },
+  { zh: "我买面包", tokens: ["我", "买", "面包"], fr: "J'achète du pain" },
+  { zh: "我吃米饭", tokens: ["我", "吃", "米饭"], fr: "Je mange du riz" },
+  { zh: "朋友喝咖啡", tokens: ["朋友", "喝", "咖啡"], fr: "L'ami boit du café" },
+  { zh: "我喝咖啡", tokens: ["我", "喝", "咖啡"], fr: "Je bois du café" },
+  { zh: "你喝茶吗", tokens: ["你", "喝", "茶", "吗"], fr: "Bois-tu du thé ?" },
+  { zh: "他是我朋友", tokens: ["他", "是", "我", "朋友"], fr: "Il est mon ami" },
+  { zh: "我去学校", tokens: ["我", "去", "学校"], fr: "Je vais à l'école" },
+  { zh: "我们去饭店", tokens: ["我们", "去", "饭店"], fr: "Nous allons au restaurant" },
+  { zh: "我吃苹果", tokens: ["我", "吃", "苹果"], fr: "Je mange une pomme" },
+  { zh: "你好吗", tokens: ["你", "好", "吗"], fr: "Comment vas-tu ?" },
+  { zh: "我要买茶", tokens: ["我", "要", "买", "茶"], fr: "Je veux acheter du thé" },
+  { zh: "妈妈喝茶", tokens: ["妈妈", "喝", "茶"], fr: "Maman boit du thé" },
+  { zh: "我不吃米饭", tokens: ["我", "不", "吃", "米饭"], fr: "Je ne mange pas de riz" }
+];
+
+const CULTURE_BANK = [
+  { type: "expression", level: 1, title: "Courage !", hanzi: "加油", pinyin: "jiā yóu", fr: "Courage ! Allez !", literal: "Ajouter de l'huile", context: "Pour encourager quelqu'un.", tip: "Très utilisé à l'oral.", example: "明天考试，加油！", exampleFr: "Examen demain, courage !" },
+  { type: "culture", level: 1, title: "L'eau chaude", hanzi: "热水", pinyin: "rè shuǐ", fr: "Eau chaude", literal: "", context: "On te servira de l'eau chaude gratuitement.", tip: "Demande 冰水 pour de l'eau froide.", example: "服务员，请给我热水。", exampleFr: "Serveur, de l'eau chaude s'il vous plaît." },
+  { type: "phrase", level: 1, title: "As-tu mangé ?", hanzi: "吃了吗？", pinyin: "chī le ma?", fr: "As-tu mangé ?", literal: "", context: "Salutation courante entre proches.", tip: "Réponse : 吃了.", example: "——吃了吗？——吃了。", exampleFr: "— T'as mangé ? — Oui." },
+  { type: "expression", level: 1, title: "C'est trop cher !", hanzi: "太贵了", pinyin: "tài guì le", fr: "C'est trop cher !", literal: "", context: "Au marché.", tip: "Enchaîne : 可以便宜一点吗？", example: "太贵了，便宜一点吧！", exampleFr: "C'est trop cher, baissez un peu !" },
+  { type: "expression", level: 2, title: "L'addition !", hanzi: "买单", pinyin: "mǎi dān", fr: "L'addition", literal: "", context: "Au restaurant.", tip: "Aussi : 结账.", example: "服务员，买单！", exampleFr: "Serveur, l'addition !" },
+  { type: "culture", level: 2, title: "Partager l'addition", hanzi: "AA制", pinyin: "AA zhì", fr: "Partager l'addition", literal: "", context: "Entre amis.", tip: "Un invité paie tout : 我请客.", example: "我们是AA制。", exampleFr: "On partage l'addition." },
+  { type: "expression", level: 2, title: "Génial !", hanzi: "牛", pinyin: "niú", fr: "Génial / Trop fort", literal: "Bœuf", context: "Quelque chose d'impressionnant.", tip: "Très familier.", example: "你太牛了！", exampleFr: "T'es trop fort !" },
+  { type: "expression", level: 3, title: "Flâner", hanzi: "摸鱼", pinyin: "mō yú", fr: "Faire semblant de travailler", literal: "Pêcher un poisson à la main", context: "Au bureau ou en cours.", tip: "Très utilisé sur les réseaux.", example: "他在摸鱼。", exampleFr: "Il fait semblant de travailler." }
+];
+
+// ---------- PARSING & CURRICULUM ----------
+function parseWordList(str) {
+  return str.trim().split("\n").map(l => {
+    const p = l.split("|").map(s => s.trim());
+    if (p.length < 3) return null;
+    return { hanzi: p[0], pinyin: p[1], fr: p[2], note: p[3] || "" };
+  }).filter(Boolean);
+}
+function chunkWords(w, size) { const c = []; for (let i = 0; i < w.length; i += size) c.push(w.slice(i, i + size)); return c; }
+function buildCurriculum() {
+  const mk = (raw, level, size, icon) => {
+    const words = parseWordList(raw);
+    return chunkWords(words, size).map((chunk, i) => ({
+      id: `h${level}_v7u${i+1}`, title: `HSK${level} · Leçon ${i+1}`, icon,
+      description: `${chunk.length} mots · ~5 min`, words: chunk
+    }));
+  };
+  return [
+    { level: 1, name: "HSK 1", icon: "🌱", units: mk(HSK1_RAW, 1, 6, "🌱") },
+    { level: 2, name: "HSK 2", icon: "🌿", units: mk(HSK2_RAW, 2, 8, "🌿") },
+    { level: 3, name: "HSK 3", icon: "🌳", units: mk(HSK3_RAW, 3, 10, "🌳") },
+    { level: 4, name: "HSK 4", icon: "🌲", units: mk(HSK4_RAW, 4, 10, "🌲") },
+    { level: 5, name: "HSK 5", icon: "🏔️", units: mk(HSK5_RAW, 5, 10, "🏔️") }
+  ];
+}
+const HSK_CURRICULUM = buildCurriculum();
+
+// ---------- ÉTAT ----------
+const STORAGE_KEY = "hanzigo_state_v7";
+let state = {
+  hsk: { completedUnits: [] },
+  wordProgress: {}, customWords: [],
+  xp: 0, streak: 0, lastStudyDate: null, todayReviewedCount: 0,
+  cultureDate: null, cultureItem: null,
+  drawDate: null,
+  batch: { lastRunDate: null, pendingWords: [] },
+  chatHistory: [],
+  migrated_v7: false,
+  settings: { deepseekApiKey: DEFAULT_DEEPSEEK_KEY, toneColors: true, darkMode: false, sessionSize: 10, departureDate: null }
+};
+
+let reviewQueue = [], currentReviewIndex = 0, sessionEarnedXP = 0;
+let forceRunRequested = false;
+let lessonState = null;
+let drawSession = null;
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed, settings: { ...state.settings, ...(parsed.settings || {}) } };
+      if (!state.hsk) state.hsk = { completedUnits: [] };
+      if (!state.wordProgress) state.wordProgress = {};
+      if (!state.customWords) state.customWords = [];
+      if (!state.batch) state.batch = { lastRunDate: null, pendingWords: [] };
+      if (!state.chatHistory) state.chatHistory = [];
+    }
+  } catch (e) { console.error(e); }
+
+  if (!state.migrated_v7) {
+    getAllUnits().forEach(u => {
+      const allInCarnet = u.words.every(w => state.customWords.some(cw => cw.hanzi === w.hanzi));
+      if (allInCarnet && !state.hsk.completedUnits.includes(u.id)) {
+        state.hsk.completedUnits.push(u.id);
+      }
+    });
+    state.migrated_v7 = true;
+    saveState();
+  }
+
+  const today = todayKey();
+  if (state.lastStudyDate && state.lastStudyDate !== today) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yKey = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    if (state.lastStudyDate !== yKey) state.streak = 0;
+    state.todayReviewedCount = 0;
+  }
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+
+// ---------- UTILITAIRES ----------
+function isChineseChar(ch) { return /[\u3400-\u9fff]/.test(ch); }
+function detectTone(s) {
+  if (!s) return 5;
+  if (/[āēīōūǖĀĒĪŌŪǕ]/.test(s)) return 1;
+  if (/[áéíóúǘÁÉÍÓÚǗ]/.test(s)) return 2;
+  if (/[ǎěǐǒǔǚǍĚǏǑǓǙ]/.test(s)) return 3;
+  if (/[àèìòùǜÀÈÌÒÙǛ]/.test(s)) return 4;
+  return 5;
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function shuffle(a) { const arr = [...a]; for (let i = arr.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+function renderColoredPinyin(p) {
+  if (!state.settings.toneColors) return escapeHtml(p);
+  return p.split(/\s+/).map(s => `<span class="tone-${detectTone(s)}">${escapeHtml(s)}</span>`).join(" ");
+}
+function renderColoredHanzi(h, p) {
+  if (!state.settings.toneColors || !p) return escapeHtml(h);
+  const syls = p.trim().split(/\s+/);
+  return Array.from(h).map((c, i) => `<span class="tone-${syls[i] ? detectTone(syls[i]) : 5}">${escapeHtml(c)}</span>`).join("");
+}
+
+function toRubyHtml(text, fallbackPinyin = null) {
+  if (!text) return "";
+  const str = String(text);
+  const chars = Array.from(str);
+  const pinyins = new Array(chars.length).fill(null);
+
+  chars.forEach((c, i) => {
+    if (!isChineseChar(c)) return;
+    let py = null;
+    if (window.pinyinPro) {
+      try {
+        py = window.pinyinPro.pinyin(c, { toneType: 'symbol', type: 'string' });
+        if (py && py.trim() === c) py = null;
+      } catch (e) {}
+    }
+    if (!py) py = c;
+    pinyins[i] = py.trim();
+  });
+
+  if (fallbackPinyin) {
+    const syls = fallbackPinyin.trim().split(/\s+/).map(s => s.replace(/[?!.,;:，。？！]/g, ""));
+    const zhIdx = [];
+    chars.forEach((c, i) => { if (isChineseChar(c)) zhIdx.push(i); });
+    if (syls.length === zhIdx.length) {
+      zhIdx.forEach((charIdx, k) => {
+        if (!pinyins[charIdx] || pinyins[charIdx] === chars[charIdx]) {
+          pinyins[charIdx] = syls[k];
+        }
+      });
+    }
+  }
+
+  return chars.map((c, i) => {
+    if (c === "\n") return "<br>";
+    if (!isChineseChar(c)) return `<span class="ruby-punct">${escapeHtml(c)}</span>`;
+    const py = pinyins[i] || "";
+    if (!py || py === c) return `<span class="font-zh">${escapeHtml(c)}</span>`;
+    const tone = state.settings.toneColors ? detectTone(py) : 5;
+    return `<ruby>${escapeHtml(c)}<rt class="${state.settings.toneColors ? 'tone-'+tone : ''}">${escapeHtml(py)}</rt></ruby>`;
+  }).join("");
+}
+
+function renderRuby(hanzi, pinyin) {
+  if (!hanzi) return "";
+  const chars = Array.from(hanzi);
+  const zhIdx = [];
+  chars.forEach((c, i) => { if (isChineseChar(c)) zhIdx.push(i); });
+  if (pinyin) {
+    const syls = pinyin.trim().split(/\s+/).map(s => s.replace(/[?!.,;:，。？！]/g, ""));
+    if (syls.length === zhIdx.length && zhIdx.length > 0) {
+      let s = 0;
+      return chars.map(c => {
+        if (!isChineseChar(c)) return `<span class="ruby-punct">${escapeHtml(c)}</span>`;
+        const py = syls[s++];
+        const tone = state.settings.toneColors ? detectTone(py) : 5;
+        return `<ruby>${escapeHtml(c)}<rt class="${state.settings.toneColors ? 'tone-'+tone : ''}">${escapeHtml(py)}</rt></ruby>`;
+      }).join("");
+    }
+  }
+  return toRubyHtml(hanzi, pinyin);
+}
+
+function parseChatWithPinyin(text) {
+  if (!text) return "";
+  let cleaned = String(text).replace(/([\u3400-\u9fff])\s+([\u3400-\u9fff])/g, "$1$2");
+  cleaned = cleaned.replace(/\[[^\]]*\]/g, "");
+  return toRubyHtml(cleaned);
+}
+
+function speakZh(text) {
+  if (!("speechSynthesis" in window)) { showToast("Audio non supporté"); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+}
+function addXP(a) {
+  state.xp += a;
+  const today = todayKey();
+  if (state.lastStudyDate !== today) { state.streak += 1; state.lastStudyDate = today; }
+  saveState(); updateHeaderAndHome();
+}
+
+// ---------- PROGRESSION ----------
+function getAllUnits() {
+  const u = [];
+  HSK_CURRICULUM.forEach(l => l.units.forEach(x => u.push({ ...x, level: l.level, levelName: l.name, levelIcon: l.icon })));
+  return u;
+}
+function isUnitCompleted(id) { return state.hsk.completedUnits.includes(id); }
+function isUnitAvailable(id) {
+  const u = getAllUnits();
+  const i = u.findIndex(x => x.id === id);
+  if (i <= 0) return true;
+  return isUnitCompleted(u[i-1].id);
+}
+function getCurrentUnit() { return getAllUnits().find(u => !isUnitCompleted(u.id)) || getAllUnits().slice(-1)[0]; }
+function getWordProgress(h) {
+  if (!state.wordProgress[h]) state.wordProgress[h] = { mastery: 0, interval: 0, nextReview: 0 };
+  return state.wordProgress[h];
+}
+function getCurrentHSKLevel() { const u = getCurrentUnit(); return u ? u.level : 1; }
+
+// ---------- DEEPSEEK ----------
+async function callDeepSeek(messages, maxTokens = 2000, temperature = 0.7) {
+  const key = state.settings.deepseekApiKey;
+  if (!key || !key.startsWith("sk-")) throw new Error("Clé API manquante");
+  const resp = await fetch("https://api.deepseek.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+    body: JSON.stringify({ model: "deepseek-chat", messages, max_tokens: maxTokens, temperature })
+  });
+  if (!resp.ok) { const err = await resp.text(); throw new Error(`API ${resp.status}: ${err.slice(0, 150)}`); }
+  const data = await resp.json();
+  return data.choices?.[0]?.message?.content || "";
+}
+
+// ---------- BATCH IA ----------
+function parseBulkInput(text) {
+  return text.trim().split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+    if (line.includes("|")) {
+      const p = line.split("|").map(s => s.trim());
+      return { hanzi: p[0], pinyin: p[1] || null, fr: p[2] || null, note: p[3] || "" };
+    }
+    return { hanzi: line, pinyin: null, fr: null, note: "" };
+  }).filter(e => e.hanzi);
+}
+async function runAIBatch(newEntries) {
+  const apiKey = state.settings.deepseekApiKey;
+  if (!apiKey || !apiKey.startsWith("sk-")) { showToast("⚠️ Clé API manquante"); return false; }
+  const toEnrich = newEntries.filter(e => !e.pinyin || !e.fr);
+  if (toEnrich.length === 0) { addEntriesToCustom(newEntries); return true; }
+  const knownVocab = state.customWords.map(w => w.hanzi).join("、") || "(débutant)";
+  const systemPrompt = `Tu es un professeur de chinois natif. Élève français au niveau HSK ${getCurrentHSKLevel()}. Vocabulaire connu : ${knownVocab}
+
+Pour chaque mot fourni, retourne un JSON :
+{"results":[{"hanzi":"...","pinyin":"...","fr":"...","note":"...","example":"...","exampleFr":"..."}]}
+
+RÈGLES :
+1. Phrase d'exemple : compréhensible avec vocabulaire connu + mot cible UNIQUEMENT.
+2. Max 8-10 caractères chinois.
+3. Utile en Chine.
+4. Jamais un mot hors liste connue + mot cible.
+
+Réponds UNIQUEMENT par le JSON.`;
+  const userMsg = `Mots à enrichir (${toEnrich.length}) :\n\n${toEnrich.map(e => e.hanzi).join("\n")}`;
+  let content = "";
+  try {
+    content = await callDeepSeek([
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMsg }
+    ], 3000, 0.6);
+  } catch (e) { showToast("❌ Erreur IA"); return false; }
+  if (!content) { showToast("❌ Réponse vide"); return false; }
+  const cleaned = content.replace(/```json\s*/g, "").replace(/```/g, "").trim();
+  let parsed;
+  try { parsed = JSON.parse(cleaned); }
+  catch (e) {
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) {} }
+    if (!parsed) { showToast("❌ JSON invalide"); return false; }
+  }
+  if (!parsed.results || !Array.isArray(parsed.results)) { showToast("❌ Format invalide"); return false; }
+  const resultMap = {};
+  parsed.results.forEach(r => { if (r.hanzi) resultMap[r.hanzi.trim()] = r; });
+  const finalEntries = newEntries.map(e => {
+    const ai = resultMap[e.hanzi] || {};
+    return {
+      id: Date.now() + Math.random(),
+      hanzi: e.hanzi, pinyin: e.pinyin || ai.pinyin || "—",
+      fr: e.fr || ai.fr || "(traduction manquante)",
+      note: e.note || ai.note || "",
+      example: ai.example || "", exampleFr: ai.exampleFr || "",
+      cat: "custom", source: "bulk",
+      mastery: 0, interval: 0, nextReview: 0
+    };
+  });
+  addEntriesToCustom(finalEntries);
+  return true;
+}
+function addEntriesToCustom(entries) {
+  entries.forEach(e => {
+    if (state.customWords.some(w => w.hanzi === e.hanzi)) return;
+    state.customWords.unshift(e);
+  });
+  saveState();
+}
+function openBulkImport() {
+  document.getElementById("bulk-modal").classList.remove("hidden");
+  document.getElementById("bulk-textarea").value = "";
+  updateBatchQuotaDisplay();
+}
+function closeBulkImport() { document.getElementById("bulk-modal").classList.add("hidden"); }
+function updateBatchQuotaDisplay() {
+  const today = todayKey();
+  const lastRun = state.batch.lastRunDate;
+  const pending = state.batch.pendingWords?.length || 0;
+  const el = document.getElementById("batch-quota-status");
+  if (lastRun === today) {
+    el.innerHTML = `✅ Batch IA utilisé aujourd'hui. ${pending > 0 ? `<strong>${pending} mot${pending>1?'s':''}</strong> en attente.` : `Réutilisable demain.`}`;
+    el.className = "text-[11px] text-amber-700 dark:text-amber-400";
+  } else {
+    el.innerHTML = `🟢 Batch IA disponible aujourd'hui${pending > 0 ? ` (${pending} en attente)` : ""}.`;
+    el.className = "text-[11px] text-emerald-700 dark:text-emerald-400 font-bold";
+  }
+}
+async function processBulkImport() {
+  const text = document.getElementById("bulk-textarea").value.trim();
+  if (!text) { showToast("Colle au moins un mot"); return; }
+  const entries = parseBulkInput(text);
+  if (entries.length === 0) { showToast("Aucun mot valide"); return; }
+  const knownSet = new Set(state.customWords.map(w => w.hanzi));
+  const fresh = entries.filter(e => !knownSet.has(e.hanzi));
+  const skipped = entries.length - fresh.length;
+  if (fresh.length === 0) { showToast(`Tous déjà connus${skipped ? ` (${skipped} doublons)` : ""}`); return; }
+  const needsAI = fresh.some(e => !e.pinyin || !e.fr);
+  const today = todayKey();
+  const canRunToday = state.batch.lastRunDate !== today;
+  const forceRun = forceRunRequested;
+  if (!needsAI) {
+    const finalEntries = fresh.map(e => ({
+      id: Date.now() + Math.random(),
+      hanzi: e.hanzi, pinyin: e.pinyin, fr: e.fr, note: e.note || "",
+      example: "", exampleFr: "", cat: "custom", source: "manual",
+      mastery: 0, interval: 0, nextReview: 0
+    }));
+    addEntriesToCustom(finalEntries);
+    closeBulkImport();
+    showToast(`✅ ${fresh.length} mot${fresh.length>1?'s':''} ajouté${fresh.length>1?'s':''}`);
+    renderNotebook(); updateHeaderAndHome(); updateBatchQuotaDisplay();
+    return;
+  }
+  if (!canRunToday && !forceRun) {
+    state.batch.pendingWords = [...(state.batch.pendingWords || []), ...fresh.map(e => ({ ...e, cat: "custom" }))];
+    saveState(); closeBulkImport();
+    showToast(`⏳ Quota atteint. ${fresh.length} en file → demain`);
+    updateBatchQuotaDisplay();
+    return;
+  }
+  const btn = document.getElementById("bulk-import-btn");
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> IA...`;
+  try {
+    const ok = await runAIBatch(fresh);
+    if (ok) {
+      if (state.batch.pendingWords?.length > 0) {
+        state.batch.pendingWords = state.batch.pendingWords.filter(p => !fresh.some(f => f.hanzi === p.hanzi));
+      }
+      state.batch.lastRunDate = today;
+      forceRunRequested = false;
+      saveState(); closeBulkImport();
+      showToast(`✨ ${fresh.length} mot${fresh.length>1?'s':''} ajouté${fresh.length>1?'s':''}`);
+      renderNotebook(); updateHeaderAndHome();
+    } else {
+      state.batch.pendingWords = [...(state.batch.pendingWords || []), ...fresh.map(e => ({ ...e, cat: "custom" }))];
+      saveState(); showToast("⚠️ Échec IA — en file");
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = original;
+    updateBatchQuotaDisplay();
+  }
+}
+async function forceBatchNow() {
+  forceRunRequested = true;
+  const text = document.getElementById("bulk-textarea").value.trim();
+  const pending = state.batch.pendingWords || [];
+  if (!text && pending.length === 0) { showToast("Rien à traiter"); return; }
+  if (!text && pending.length > 0) {
+    const btn = document.getElementById("bulk-force-btn");
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> Traitement...`;
+    try {
+      const ok = await runAIBatch(pending);
+      if (ok) {
+        state.batch.pendingWords = [];
+        state.batch.lastRunDate = todayKey();
+        forceRunRequested = false;
+        saveState();
+        showToast(`✨ ${pending.length} mot${pending.length>1?'s':''} traités`);
+        renderNotebook(); updateHeaderAndHome();
+      }
+    } finally { btn.disabled = false; btn.textContent = original; updateBatchQuotaDisplay(); }
+    return;
+  }
+  await processBulkImport();
+}
+async function processPendingBatchIfNeeded() {
+  const pending = state.batch.pendingWords || [];
+  if (pending.length === 0) return;
+  if (state.batch.lastRunDate === todayKey()) return;
+  const key = state.settings.deepseekApiKey;
+  if (!key || !key.startsWith("sk-")) return;
+  try {
+    const ok = await runAIBatch(pending);
+    if (ok) {
+      state.batch.pendingWords = [];
+      state.batch.lastRunDate = todayKey();
+      saveState();
+      showToast(`✨ ${pending.length} mot${pending.length>1?'s':''} traités`);
+      renderNotebook(); updateHeaderAndHome();
+    }
+  } catch (e) {}
+}
+
+// ---------- CULTURE DU JOUR (IA) ----------
+async function ensureDailyCulture(force = false) {
+  const today = todayKey();
+  if (!force && state.cultureDate === today && state.cultureItem && !state.cultureItem._pending) return;
+  const level = getCurrentHSKLevel();
+  const pool = CULTURE_BANK.filter(c => c.level <= level);
+  const fallback = pool.length ? pool[Math.floor(Math.random() * pool.length)] : CULTURE_BANK[0];
+  fallback._source = "bank";
+
+  if (state.settings.deepseekApiKey && state.settings.deepseekApiKey.startsWith("sk-")) {
+    state.cultureItem = { ...fallback, _pending: true };
+    state.cultureDate = today;
+    saveState(); updateCultureDisplay();
+    try {
+      const gen = await generateCultureWithAI(level);
+      if (gen) {
+        gen._source = "ai";
+        state.cultureItem = gen;
+        saveState(); updateCultureDisplay();
+        showToast("✨ Culture générée par IA !");
+        return;
+      }
+    } catch (e) { console.error("Culture IA:", e); }
+    state.cultureItem = fallback; saveState(); updateCultureDisplay();
+  } else {
+    state.cultureItem = fallback; state.cultureDate = today; saveState(); updateCultureDisplay();
+  }
+}
+
+async function forceRegenerateCulture() {
+  closeCultureModal();
+  await ensureDailyCulture(true);
+}
+
+async function generateCultureWithAI(level) {
+  const knownWords = state.customWords.map(w => w.hanzi).join("、") || "(débutant)";
+  const sp = `Tu es un professeur de chinois natif. Élève français prépare voyage en Chine dans 3 mois. Niveau HSK ${level}. Vocabulaire connu : ${knownWords}.
+
+Génère une "culture/expression du jour" TRÈS UTILE dans la vie quotidienne en Chine, adaptée à son niveau.
+JSON STRICT :
+{"type":"expression"|"culture"|"phrase"|"situation","level":${level},"title":"Titre court FR","hanzi":"...","pinyin":"...","fr":"...","literal":"","context":"...","tip":"...","example":"...","exampleFr":"..."}
+
+Réponds UNIQUEMENT par le JSON.`;
+  const content = await callDeepSeek([
+    { role: "system", content: sp },
+    { role: "user", content: "Génère la culture/expression du jour." }
+  ], 600, 0.8);
+  if (!content) return null;
+  const cleaned = content.replace(/```json\s*/g, "").replace(/```/g, "").trim();
+  try { const p = JSON.parse(cleaned); if (p.hanzi && p.pinyin) return p; } catch (e) {}
+  return null;
+}
+
+function updateCultureDisplay() {
+  const item = state.cultureItem;
+  if (!item) return;
+  const today = todayKey();
+  const isNew = state.cultureDate === today;
+  const badge = document.getElementById("daily-culture-badge");
+  if (badge) {
+    const src = item._source === "ai" ? "✨ IA" : "Banque";
+    badge.textContent = `${item.type || "Culture"} · ${src}`;
+  }
+  const preview = document.getElementById("daily-culture-preview");
+  if (item._pending) {
+    preview.innerHTML = `<p class="text-xs text-slate-500">✨ L'IA prépare ta culture…</p>`;
+  } else {
+    preview.innerHTML = `
+      <div class="flex items-baseline gap-2 flex-wrap"><span class="text-2xl font-zh font-bold">${renderRuby(item.hanzi, item.pinyin)}</span></div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 font-semibold mt-2">${escapeHtml(item.title || "")}</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.fr || "")}</p>`;
+  }
+  document.getElementById("culture-banner").classList.toggle("hidden", !(isNew && item && !item._pending));
+}
+
+function openCultureModal() {
+  const item = state.cultureItem;
+  if (!item) return;
+  document.getElementById("culture-modal-badge").textContent = `${item.type || "Culture"} · ${item._source === "ai" ? "Généré par IA" : "Banque locale"}`;
+  document.getElementById("culture-modal-title").textContent = item.title || "Culture du jour";
+  document.getElementById("culture-modal-body").innerHTML = `
+    <div class="bg-amber-50 dark:bg-slate-800 rounded-2xl p-4 text-center space-y-1.5">
+      <div class="text-4xl font-zh font-bold ruby-xl">${renderRuby(item.hanzi, item.pinyin)}</div>
+      <div class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-2">${escapeHtml(item.fr)}</div>
+      ${item.literal ? `<div class="text-[11px] italic text-slate-500 mt-1">Litt. : ${escapeHtml(item.literal)}</div>` : ""}
+    </div>
+    ${item.context ? `<div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3"><p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Quand l'utiliser</p><p class="text-sm">${escapeHtml(item.context)}</p></div>` : ""}
+    ${item.tip ? `<div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 rounded-xl p-3"><p class="text-[11px] font-bold uppercase text-blue-600 mb-1">💡 Conseil</p><p class="text-sm ruby-card font-zh">${toRubyHtml(item.tip)}</p></div>` : ""}
+    ${item.example ? `<div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 rounded-xl p-3"><p class="text-[11px] font-bold uppercase text-emerald-600 mb-1">Exemple</p><p class="font-bold text-base ruby-card">${toRubyHtml(item.example)}</p><p class="text-xs text-slate-600 mt-1">${escapeHtml(item.exampleFr || "")}</p></div>` : ""}`;
+  document.getElementById("culture-modal-audio").onclick = () => speakZh(item.hanzi);
+  document.getElementById("culture-modal-add").onclick = () => {
+    if (state.customWords.some(w => w.hanzi === item.hanzi)) { showToast("Déjà dans le carnet"); return; }
+    state.customWords.unshift({
+      id: Date.now(), hanzi: item.hanzi, pinyin: item.pinyin, fr: item.fr,
+      note: item.tip || "", example: item.example || "", exampleFr: item.exampleFr || "",
+      cat: "culture", source: "culture", mastery: 0, interval: 0, nextReview: 0
+    });
+    saveState(); showToast("Ajouté !"); closeCultureModal(); renderNotebook(); updateHeaderAndHome();
+  };
+  document.getElementById("culture-modal").classList.remove("hidden");
+}
+function closeCultureModal() { document.getElementById("culture-modal").classList.add("hidden"); }
+
+// ---------- NAVIGATION ----------
+function switchTab(tab) {
+  ["home","parcours","revise","chat","notebook"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab));
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    const a = btn.dataset.tab === tab;
+    btn.classList.toggle("text-emerald-600", a);
+    btn.classList.toggle("dark:text-emerald-400", a);
+    btn.classList.toggle("text-slate-400", !a);
+    btn.classList.toggle("dark:text-slate-500", !a);
+  });
+  if (tab === "home") updateHeaderAndHome();
+  if (tab === "parcours") renderParcours();
+  if (tab === "notebook") renderNotebook();
+  if (tab === "chat") renderChat();
+  if (tab === "revise") document.getElementById("intro-session-size").textContent = state.settings.sessionSize;
+}
+
+// ---------- HEADER + HOME ----------
+function updateHeaderAndHome() {
+  document.getElementById("header-streak").textContent = state.streak;
+  document.getElementById("header-xp").textContent = state.xp;
+  const cu = getCurrentUnit();
+  const cl = getCurrentHSKLevel();
+  document.getElementById("header-subtitle").textContent = `HSK ${cl} · Cap sur la Chine`;
+  document.getElementById("home-hsk-title").textContent = `${cu.levelName} · ${cu.title}`;
+  document.getElementById("home-hsk-icon").textContent = cu.icon;
+
+  const known = state.customWords.length;
+  const mastered = Object.values(state.wordProgress).filter(p => p.mastery >= 4).length;
+  const due = Object.values(state.wordProgress).filter(p => !p.nextReview || p.nextReview <= Date.now() || p.mastery < 3).length;
+  document.getElementById("stat-known").textContent = known;
+  document.getElementById("stat-mastered").textContent = mastered;
+  document.getElementById("stat-due").textContent = due;
+
+  const allUnits = getAllUnits();
+  const done = state.hsk.completedUnits.length;
+  const pct = allUnits.length ? Math.round((done / allUnits.length) * 100) : 0;
+  document.getElementById("home-progress-label").textContent = `${done} / ${allUnits.length} leçons`;
+  document.getElementById("home-progress-pct").textContent = `${pct}%`;
+  document.getElementById("home-progress-bar").style.width = `${pct}%`;
+
+  const cd = document.getElementById("home-countdown");
+  if (state.settings.departureDate) {
+    const dep = new Date(state.settings.departureDate);
+    const days = Math.ceil((dep - new Date()) / 86400000);
+    if (days > 0) cd.innerHTML = `✈️ Départ dans <strong>${days} jour${days>1?'s':''}</strong>`;
+    else if (days === 0) cd.innerHTML = `✈️ C'est aujourd'hui ! 加油！`;
+    else cd.innerHTML = `✈️ Départ passé`;
+  } else cd.innerHTML = `✈️ Configure ta date de départ (⚙️)`;
+
+  const drawDoneToday = state.drawDate === todayKey();
+  document.getElementById("draw-banner").classList.toggle("hidden", drawDoneToday);
+  const homeDrawStatus = document.getElementById("home-draw-status");
+  if (homeDrawStatus) {
+    if (drawDoneToday) homeDrawStatus.textContent = "✅ Fait aujourd'hui";
+    else homeDrawStatus.textContent = `20 caractères à dessiner`;
+  }
+
+  updateCultureDisplay();
+  updateChatKnownInfo();
+}
+
+function updateChatKnownInfo() {
+  const k = state.customWords.length;
+  const el = document.getElementById("chat-known-info");
+  if (el) el.textContent = `Vocabulaire connu : ${k} mot${k>1?'s':''}`;
+}
+
+// ---------- PARCOURS ----------
+function renderParcours() {
+  const container = document.getElementById("parcours-content");
+  container.innerHTML = HSK_CURRICULUM.map(level => {
+    const unitsHtml = level.units.map(unit => {
+      const done = isUnitCompleted(unit.id);
+      const avail = isUnitAvailable(unit.id);
+      const cur = !done && avail;
+      let cls = "border-slate-200 dark:border-slate-700 opacity-60";
+      let icon = "🔒", badge = "";
+      if (done) { cls = "border-emerald-300 dark:border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/30"; icon = "✅"; }
+      else if (cur) { cls = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"; icon = "🎯"; badge = `<span class="text-[9px] font-bold bg-emerald-500 text-white px-1.5 py-0.5 rounded-full">ACTUEL</span>`; }
+      else if (avail) { cls = "border-slate-300 dark:border-slate-600"; icon = "🔓"; }
+      return `
+        <button onclick="${avail ? `openLearnModal('${unit.id}')` : ""}" class="w-full text-left bg-white dark:bg-slate-800 border-2 ${cls} rounded-2xl p-3 flex items-center gap-3 ${avail ? 'hover:border-emerald-400' : 'cursor-not-allowed'}" ${avail ? '' : 'disabled'}>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xl shrink-0">${icon}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5"><p class="font-extrabold text-sm">${unit.title}</p>${badge}</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">${unit.description}</p>
+          </div>
+          <span class="text-slate-400 font-bold">›</span>
+        </button>`;
+    }).join("");
+    return `<div class="space-y-2"><div class="flex items-center gap-2 px-1"><span class="text-xl">${level.icon}</span><h3 class="font-extrabold text-base">${level.name}</h3><span class="text-[10px] text-slate-500">${level.units.length} leçons</span></div><div class="space-y-2">${unitsHtml}</div></div>`;
+  }).join("");
+}
+
+// ---------- LEÇONS ----------
+function findSentencesForUnit(unit) {
+  const available = new Set([...unit.words.map(w => w.hanzi), ...state.customWords.map(w => w.hanzi)]);
+  return SENTENCE_LIBRARY.filter(s => s.tokens.every(t => available.has(t)));
+}
+
+function buildExercises(unit) {
+  const words = unit.words;
+  const exercises = [];
+
+  words.forEach(w => exercises.push({ type: "intro", word: w }));
+  shuffle([...words]).forEach(w => {
+    const distractors = shuffle(words.filter(x => x.hanzi !== w.hanzi)).slice(0, 3);
+    const opts = shuffle([{ value: w.fr, correct: true }, ...distractors.map(d => ({ value: d.fr, correct: false }))]);
+    exercises.push({ type: "meaning", word: w, options: opts });
+  });
+  shuffle([...words]).forEach(w => {
+    const distractors = shuffle(words.filter(x => x.hanzi !== w.hanzi)).slice(0, 3);
+    const opts = shuffle([{ value: w.pinyin, correct: true }, ...distractors.map(d => ({ value: d.pinyin, correct: false }))]);
+    exercises.push({ type: "pinyin", word: w, options: opts });
+  });
+  shuffle([...words]).forEach(w => {
+    const distractors = shuffle(words.filter(x => x.hanzi !== w.hanzi)).slice(0, 3);
+    const opts = shuffle([{ value: w.hanzi, correct: true }, ...distractors.map(d => ({ value: d.hanzi, correct: false }))]);
+    exercises.push({ type: "listen", word: w, options: opts });
+  });
+  const singleCharWords = words.filter(w => Array.from(w.hanzi).length === 1);
+  shuffle([...singleCharWords]).forEach(w => exercises.push({ type: "draw", word: w }));
+  const sentences = findSentencesForUnit(unit);
+  shuffle([...sentences]).slice(0, 3).forEach(s => exercises.push({ type: "sentence", zh: s.zh, tokens: s.tokens, fr: s.fr }));
+
+  return exercises;
+}
+
+function openLearnModal(unitId) {
+  const unit = getAllUnits().find(u => u.id === unitId);
+  if (!unit) return;
+  lessonState = {
+    unit,
+    exercises: buildExercises(unit),
+    idx: 0,
+    results: [],
+    currentSentence: null,
+    canvasCtx: null,
+    isDrawing: false,
+    showPinyin: false,
+    showExample: false,
+    exampleLoading: false
+  };
+  document.getElementById("learn-modal-title").textContent = unit.title;
+  document.getElementById("learn-modal").classList.remove("hidden");
+  renderLearn();
+}
+function closeLearnModal() {
+  document.getElementById("learn-modal").classList.add("hidden");
+  lessonState = null;
+}
+
+function renderWordToolbar(word) {
+  return `
+    <div class="flex items-center justify-center gap-1.5 mt-3 flex-wrap">
+      <button onclick="speakZh('${escapeHtml(word.hanzi)}')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 flex items-center gap-1">🔊 Écouter</button>
+      <button onclick="toggleLearnPinyin()" id="btn-learn-pinyin" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">👁 Pinyin</button>
+      <button onclick="toggleLearnExample()" id="btn-learn-example" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">✨ Exemple IA</button>
+    </div>
+    <div id="learn-pinyin-box" class="${lessonState.showPinyin ? '' : 'hidden'} text-lg font-bold pt-1">${renderColoredPinyin(word.pinyin)}</div>
+    <div id="learn-example-box" class="${lessonState.showExample ? '' : 'hidden'} mt-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-left space-y-1">
+      ${renderLearnExampleContent(word)}
+    </div>
+  `;
+}
+
+function renderLearnExampleContent(word) {
+  if (lessonState.exampleLoading) {
+    return `<div class="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300"><span class="spinner-dark"></span> L'IA génère une phrase avec ton vocabulaire connu…</div>`;
+  }
+  if (word.example) {
+    return `
+      <p class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-300">Exemple (vocabulaire connu)</p>
+      <p class="text-base font-bold ruby-card">${toRubyHtml(word.example)}</p>
+      <p class="text-xs italic text-slate-600 dark:text-slate-300">${escapeHtml(word.exampleFr || "")}</p>
+      <button onclick="speakZh('${escapeHtml(word.example)}')" class="text-[11px] font-bold text-blue-600 dark:text-blue-300 mt-1">🔊 Écouter l'exemple</button>
+    `;
+  }
+  return `<p class="text-xs text-slate-500">Appuie sur « ✨ Exemple IA » pour générer une phrase.</p>`;
+}
+
+function toggleLearnPinyin() {
+  if (!lessonState) return;
+  lessonState.showPinyin = !lessonState.showPinyin;
+  const box = document.getElementById("learn-pinyin-box");
+  const btn = document.getElementById("btn-learn-pinyin");
+  if (box) box.classList.toggle("hidden", !lessonState.showPinyin);
+  if (btn) btn.textContent = lessonState.showPinyin ? "🙈 Cacher pinyin" : "👁 Pinyin";
+}
+
+async function toggleLearnExample() {
+  if (!lessonState) return;
+  const ex = lessonState.exercises[lessonState.idx];
+  if (!ex || !ex.word) return;
+
+  lessonState.showExample = !lessonState.showExample;
+  const box = document.getElementById("learn-example-box");
+  const btn = document.getElementById("btn-learn-example");
+  if (box) box.classList.toggle("hidden", !lessonState.showExample);
+  if (btn) btn.textContent = lessonState.showExample ? "🙈 Cacher exemple" : "✨ Exemple IA";
+
+  if (!lessonState.showExample) return;
+  if (ex.word.example) return;
+
+  const apiKey = state.settings.deepseekApiKey;
+  if (!apiKey || !apiKey.startsWith("sk-")) {
+    if (box) box.innerHTML = `<p class="text-xs text-amber-700 dark:text-amber-300">⚠️ Ajoute ta clé API DeepSeek dans ⚙️ pour générer un exemple personnalisé.</p>`;
+    return;
+  }
+
+  lessonState.exampleLoading = true;
+  if (box) box.innerHTML = renderLearnExampleContent(ex.word);
+
+  try {
+    const knownList = [...new Set([
+      ...state.customWords.map(w => w.hanzi),
+      ...lessonState.unit.words.map(w => w.hanzi)
+    ])];
+    const knownStr = knownList.join("、");
+    const sp = `Tu es un professeur de chinois natif pour débutant français.
+Vocabulaire connu de l'élève : ${knownStr}.
+Génère UNE phrase d'exemple très courte en chinois contenant obligatoirement le mot "${ex.word.hanzi}" (${ex.word.pinyin} = ${ex.word.fr}) et UTILISANT UNIQUEMENT les mots du vocabulaire connu ci-dessus.
+Format JSON strict : {"example":"phrase chinoise","exampleFr":"traduction française"}. Réponds uniquement par le JSON.`;
+    const content = await callDeepSeek([
+      { role: "system", content: sp },
+      { role: "user", content: `Mot cible : ${ex.word.hanzi}` }
+    ], 200, 0.6);
+
+    const cleaned = (content || "").replace(/```json\s*/g, "").replace(/```/g, "").trim();
+    let parsed = null;
+    try { parsed = JSON.parse(cleaned); } catch (e) {
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) {} }
+    }
+    if (parsed && parsed.example) {
+      ex.word.example = parsed.example;
+      ex.word.exampleFr = parsed.exampleFr || "";
+      const cw = state.customWords.find(w => w.hanzi === ex.word.hanzi);
+      if (cw) { cw.example = ex.word.example; cw.exampleFr = ex.word.exampleFr; }
+      saveState();
+    } else {
+      throw new Error("Réponse IA invalide");
+    }
+  } catch (e) {
+    if (box) box.innerHTML = `<p class="text-xs text-rose-600">❌ Impossible de générer l'exemple (${escapeHtml(e.message.slice(0,60))}).</p>`;
+    lessonState.exampleLoading = false;
+    return;
+  }
+
+  lessonState.exampleLoading = false;
+  const box2 = document.getElementById("learn-example-box");
+  if (box2 && lessonState.showExample) box2.innerHTML = renderLearnExampleContent(ex.word);
+}
+
+function renderLearn() {
+  if (!lessonState) return;
+  const body = document.getElementById("learn-modal-body");
+  const total = lessonState.exercises.length;
+  const pct = Math.round((lessonState.idx / total) * 100);
+
+  if (lessonState.idx >= total) {
+    renderLearnDone();
+    return;
+  }
+
+  const ex = lessonState.exercises[lessonState.idx];
+  const progressBar = `<div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${pct}%"></div></div>`;
+  const counter = `<div class="flex justify-between text-xs font-bold text-slate-500"><span>Étape ${lessonState.idx + 1} / ${total}</span></div>`;
+
+  if (ex.type === "intro") {
+    body.innerHTML = `
+      <div class="space-y-3">
+        ${progressBar}${counter}
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 text-center space-y-2">
+          <div class="text-6xl font-zh font-bold">${renderColoredHanzi(ex.word.hanzi, ex.word.pinyin)}</div>
+          <div class="text-lg font-bold">${renderColoredPinyin(ex.word.pinyin)}</div>
+          <div class="text-base font-semibold text-emerald-600 dark:text-emerald-400">${escapeHtml(ex.word.fr)}</div>
+          ${ex.word.note ? `<div class="text-xs italic text-slate-500">${escapeHtml(ex.word.note)}</div>` : ""}
+          ${renderWordToolbar(ex.word)}
+        </div>
+        <button onclick="nextExercise()" class="btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-emerald">Compris !</button>
+      </div>`;
+  }
+  else if (ex.type === "meaning" || ex.type === "pinyin" || ex.type === "listen") {
+    const titles = {
+      meaning: "Que signifie ce mot ?",
+      pinyin: "Quel est le bon pinyin ?",
+      listen: "Écoute et choisis le bon caractère"
+    };
+    const showHanzi = ex.type !== "listen";
+    const optionsHtml = ex.options.map((opt, i) => {
+      let display;
+      if (ex.type === "pinyin") display = renderColoredPinyin(opt.value);
+      else if (ex.type === "listen") display = `<span class="font-zh text-2xl">${escapeHtml(opt.value)}</span>`;
+      else display = escapeHtml(opt.value);
+      return `<button onclick="answerQCM(${i})" data-idx="${i}" class="qcm-btn w-full py-3.5 px-4 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 font-bold text-sm text-left transition hover:border-emerald-400">${display}</button>`;
+    }).join("");
+
+    body.innerHTML = `
+      <div class="space-y-3">
+        ${progressBar}${counter}
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 text-center">
+          <p class="text-xs font-bold text-slate-500 mb-2">${titles[ex.type]}</p>
+          ${showHanzi ? `<div class="text-5xl font-zh font-bold">${renderColoredHanzi(ex.word.hanzi, ex.word.pinyin)}</div>` : `<button onclick="speakZh('${escapeHtml(ex.word.hanzi)}')" class="w-20 h-20 rounded-full bg-blue-500 text-white text-3xl flex items-center justify-center mx-auto">🔊</button><p class="text-[11px] text-slate-500 mt-2">Appuie pour réécouter</p>`}
+          ${renderWordToolbar(ex.word)}
+        </div>
+        <div class="space-y-2" id="qcm-options">${optionsHtml}</div>
+        <div id="qcm-feedback" class="text-center font-extrabold text-sm min-h-[24px]"></div>
+      </div>`;
+    if (ex.type === "listen") setTimeout(() => speakZh(ex.word.hanzi), 200);
+  }
+  else if (ex.type === "draw") {
+    body.innerHTML = `
+      <div class="space-y-3">
+        ${progressBar}${counter}
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-4 text-center space-y-1">
+          <p class="text-xs font-bold text-slate-500">Dessine ce caractère</p>
+          <p class="text-2xl font-bold text-emerald-600">${escapeHtml(ex.word.fr)}</p>
+          <p class="text-sm font-bold">${renderColoredPinyin(ex.word.pinyin)}</p>
+        </div>
+        <div class="relative w-full h-56 bg-white dark:bg-slate-900 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 overflow-hidden calligraphy-grid">
+          <div id="learn-draw-reveal" class="hidden absolute inset-0 flex items-center justify-center font-zh font-bold text-slate-200 dark:text-slate-800 pointer-events-none select-none" style="font-size:10rem;line-height:1;">${escapeHtml(ex.word.hanzi)}</div>
+          <canvas id="learn-canvas" class="w-full h-full touch-none relative z-10"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="clearLearnCanvas()" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Effacer</button>
+          <button onclick="revealLearnDraw()" id="btn-reveal-draw" class="py-3 rounded-xl bg-blue-500 text-white font-bold text-sm">Voir la réponse</button>
+        </div>
+        <div id="draw-feedback" class="text-center font-extrabold text-sm min-h-[24px]"></div>
+      </div>`;
+    setTimeout(initLearnCanvas, 50);
+  }
+  else if (ex.type === "sentence") {
+    if (!lessonState.currentSentence) {
+      const tokens = ex.tokens.map((t, i) => ({ id: i, text: t, inBank: true }));
+      lessonState.currentSentence = {
+        tokens: shuffle(tokens),
+        chosenOrder: [],
+        target: ex.zh,
+        fr: ex.fr
+      };
+    }
+    const cs = lessonState.currentSentence;
+    body.innerHTML = `
+      <div class="space-y-3">
+        ${progressBar}${counter}
+        <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 text-center">
+          <p class="text-xs font-bold uppercase text-blue-600 dark:text-blue-300 mb-1">Construis la phrase</p>
+          <p class="text-base font-extrabold">${escapeHtml(cs.fr)}</p>
+        </div>
+        <div id="sentence-zone" class="min-h-[60px] p-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex flex-wrap gap-2 items-center justify-center">
+          ${cs.chosenOrder.length === 0 ? '<span class="text-xs text-slate-400">Appuie sur les mots ci-dessous…</span>' : cs.chosenOrder.map(id => {
+            const tok = cs.tokens.find(t => t.id === id);
+            return `<button onclick="removeFromSentence(${id})" class="font-zh font-bold text-lg px-3.5 py-2 rounded-xl bg-blue-500 text-white shadow-btn-blue">${escapeHtml(tok.text)}</button>`;
+          }).join("")}
+        </div>
+        <div class="flex flex-wrap gap-2 justify-center">
+          ${cs.tokens.filter(t => t.inBank).map(tok => `<button onclick="addToSentence(${tok.id})" class="font-zh font-bold text-lg px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 shadow-sm hover:border-blue-400">${escapeHtml(tok.text)}</button>`).join("")}
+        </div>
+        <div id="sentence-feedback" class="text-center font-extrabold text-sm min-h-[24px]"></div>
+        <button onclick="checkSentence()" id="btn-check-sentence" class="btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-emerald">Vérifier</button>
+      </div>`;
+  }
+}
+
+function initLearnCanvas() {
+  const canvas = document.getElementById("learn-canvas");
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (rect.width === 0) { setTimeout(initLearnCanvas, 100); return; }
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  const ctx = canvas.getContext("2d");
+  ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  lessonState.canvasCtx = ctx;
+  lessonState.isDrawing = false;
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - r.left, y: cy - r.top };
+  };
+  const start = (e) => { e.preventDefault(); lessonState.isDrawing = true; ctx.strokeStyle = state.settings.darkMode ? "#f8fafc" : "#0f172a"; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+  const draw = (e) => { if (!lessonState.isDrawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  const stop = () => { lessonState.isDrawing = false; };
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", draw);
+  canvas.addEventListener("mouseup", stop);
+  canvas.addEventListener("mouseleave", stop);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", draw, { passive: false });
+  canvas.addEventListener("touchend", stop);
+}
+function clearLearnCanvas() {
+  if (!lessonState || !lessonState.canvasCtx) return;
+  const canvas = document.getElementById("learn-canvas");
+  lessonState.canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+}
+function revealLearnDraw() {
+  const reveal = document.getElementById("learn-draw-reveal");
+  reveal.classList.remove("hidden");
+  document.getElementById("btn-reveal-draw").classList.add("hidden");
+  const ex = lessonState.exercises[lessonState.idx];
+  speakZh(ex.word.hanzi);
+  const fb = document.getElementById("draw-feedback");
+  fb.innerHTML = `<span class="text-emerald-600">Compare ton dessin !</span>`;
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-emerald mt-2";
+  nextBtn.textContent = "Suivant →";
+  nextBtn.onclick = nextExercise;
+  fb.parentElement.appendChild(nextBtn);
+}
+
+function answerQCM(optIdx) {
+  const ex = lessonState.exercises[lessonState.idx];
+  const clicked = ex.options[optIdx];
+  document.querySelectorAll(".qcm-btn").forEach(btn => {
+    btn.disabled = true;
+    const i = Number(btn.dataset.idx);
+    if (ex.options[i].correct) btn.classList.add("border-emerald-500", "bg-emerald-50", "dark:bg-emerald-950/50");
+  });
+  if (!clicked.correct) {
+    document.querySelector(`.qcm-btn[data-idx="${optIdx}"]`).classList.add("border-rose-500", "bg-rose-50", "dark:bg-rose-950/50");
+  }
+  const fb = document.getElementById("qcm-feedback");
+  if (clicked.correct) {
+    fb.innerHTML = `<span class="text-emerald-600">✓ Exact !</span>`;
+    addXP(5);
+  } else {
+    const correctDisplay = ex.type === "pinyin" ? ex.word.pinyin : ex.type === "listen" ? ex.word.hanzi : ex.word.fr;
+    fb.innerHTML = `<span class="text-rose-500">✗ Réponse : ${escapeHtml(correctDisplay)}</span>`;
+  }
+  lessonState.results.push({ correct: clicked.correct });
+  if (ex.type !== "listen") speakZh(ex.word.hanzi);
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-emerald mt-2";
+  nextBtn.textContent = "Suivant →";
+  nextBtn.onclick = nextExercise;
+  fb.parentElement.appendChild(nextBtn);
+}
+
+function addToSentence(id) {
+  const cs = lessonState.currentSentence;
+  const tok = cs.tokens.find(t => t.id === id);
+  if (!tok || !tok.inBank) return;
+  tok.inBank = false;
+  cs.chosenOrder.push(id);
+  renderLearn();
+}
+function removeFromSentence(id) {
+  const cs = lessonState.currentSentence;
+  const tok = cs.tokens.find(t => t.id === id);
+  if (!tok) return;
+  tok.inBank = true;
+  cs.chosenOrder = cs.chosenOrder.filter(x => x !== id);
+  renderLearn();
+}
+function checkSentence() {
+  const cs = lessonState.currentSentence;
+  const answer = cs.chosenOrder.map(id => cs.tokens.find(t => t.id === id).text).join("");
+  const fb = document.getElementById("sentence-feedback");
+  if (answer === cs.target) {
+    fb.innerHTML = `<span class="text-emerald-600">✓ Bravo !</span>`;
+    addXP(10);
+    lessonState.results.push({ correct: true });
+  } else {
+    fb.innerHTML = `<span class="text-rose-500">✗ Réponse : ${cs.target}</span>`;
+    lessonState.results.push({ correct: false });
+  }
+  speakZh(cs.target);
+  document.getElementById("btn-check-sentence").disabled = true;
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-emerald mt-2";
+  nextBtn.textContent = "Suivant →";
+  nextBtn.onclick = () => { lessonState.currentSentence = null; nextExercise(); };
+  fb.parentElement.appendChild(nextBtn);
+}
+
+function nextExercise() {
+  if (!lessonState) return;
+  lessonState.idx++;
+  lessonState.showPinyin = false;
+  lessonState.showExample = false;
+  lessonState.exampleLoading = false;
+  renderLearn();
+}
+
+function renderLearnDone() {
+  const body = document.getElementById("learn-modal-body");
+  const unit = lessonState.unit;
+  const correct = lessonState.results.filter(r => r.correct).length;
+  const total = lessonState.results.length;
+  body.innerHTML = `
+    <div class="text-center space-y-4 py-3">
+      <div class="text-6xl">🎉</div>
+      <div>
+        <h4 class="text-lg font-extrabold">Leçon terminée !</h4>
+        <p class="text-xs text-slate-500 mt-1">${correct} / ${total} bonnes réponses</p>
+        <p class="text-xs text-slate-500">${unit.words.length} mots ajoutés à ton carnet</p>
+      </div>
+      <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-full font-extrabold"><span>⚡</span>+${unit.words.length * 5} XP</div>
+      <button onclick="closeLearnModal(); renderParcours(); updateHeaderAndHome();" class="btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-emerald">Continuer</button>
+    </div>`;
+  finishLearnUnit();
+}
+
+function finishLearnUnit() {
+  if (!lessonState) return;
+  const unit = lessonState.unit;
+  if (!state.hsk.completedUnits.includes(unit.id)) state.hsk.completedUnits.push(unit.id);
+  unit.words.forEach(w => {
+    if (!state.customWords.some(cw => cw.hanzi === w.hanzi)) {
+      state.customWords.push({
+        id: Date.now() + Math.random(),
+        hanzi: w.hanzi, pinyin: w.pinyin, fr: w.fr, note: w.note || "",
+        example: w.example || "", exampleFr: w.exampleFr || "",
+        cat: "lesson", source: "lesson",
+        mastery: 0, interval: 0, nextReview: 0
+      });
+    }
+    const p = getWordProgress(w.hanzi);
+    if (p.mastery === 0) { p.mastery = 1; p.interval = 1; p.nextReview = Date.now() + 86400000; }
+  });
+  addXP(unit.words.length * 5);
+  saveState();
+}
+
+function continueLearning() { const cu = getCurrentUnit(); if (cu) openLearnModal(cu.id); }
+
+// ---------- TEST DE DESSIN QUOTIDIEN (20 caractères) ----------
+function startDailyDrawTest() {
+  if (state.customWords.length < 5) { showToast("Termine d'abord une leçon (min 5 mots)"); return; }
+  const today = todayKey();
+  if (state.drawDate === today) {
+    if (!confirm("Tu as déjà fait ton test aujourd'hui. Refaire quand même ?")) return;
+  }
+  const pool = shuffle([...state.customWords]);
+  const selected = pool.slice(0, Math.min(20, pool.length));
+  drawSession = { mode: "daily", queue: selected, idx: 0, correct: 0, total: selected.length, ctx: null, isDrawing: false, showModel: false };
+  document.getElementById("draw-modal-title").textContent = `Test de dessin · ${selected.length} mots`;
+  document.getElementById("draw-modal").classList.remove("hidden");
+  renderDrawTest();
+}
+
+// ---------- NOUVEAU : ÉCRITURE ALÉATOIRE DEPUIS LE CARNET ----------
+function startRandomDrawFromCarnet() {
+  if (state.customWords.length === 0) { showToast("Ton carnet est vide ! Termine une leçon ou ajoute un mot."); return; }
+  pickRandomCarnetWord();
+  document.getElementById("draw-modal").classList.remove("hidden");
+  renderRandomDrawTest();
+}
+
+function pickRandomCarnetWord() {
+  const pool = state.customWords;
+  // Évite de retomber sur le même mot que celui affiché juste avant si possible
+  let candidates = pool;
+  if (drawSession && drawSession.currentWord && pool.length > 1) {
+    candidates = pool.filter(w => w.hanzi !== drawSession.currentWord.hanzi);
+  }
+  const w = candidates[Math.floor(Math.random() * candidates.length)];
+  drawSession = {
+    mode: "random",
+    currentWord: w,
+    ctx: null,
+    isDrawing: false,
+    showModel: false,
+    revealed: false
+  };
+  document.getElementById("draw-modal-title").textContent = "🎲 Écriture aléatoire";
+}
+
+function renderRandomDrawTest() {
+  if (!drawSession || !drawSession.currentWord) return;
+  const body = document.getElementById("draw-modal-body");
+  const w = drawSession.currentWord;
+
+  body.innerHTML = `
+    <div class="space-y-3">
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-4 text-center space-y-1">
+        <p class="text-xs font-bold text-slate-500">Écris ce mot du carnet</p>
+        <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">${escapeHtml(w.fr)}</p>
+        <p class="text-sm font-bold">${renderColoredPinyin(w.pinyin)}</p>
+        <p class="text-[11px] text-slate-500 italic">${Array.from(w.hanzi).length} caractère${Array.from(w.hanzi).length>1?'s':''}</p>
+      </div>
+
+      <div class="flex justify-center gap-2">
+        <button onclick="toggleRandomModel()" id="btn-random-model" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">👁 Modèle: ${drawSession.showModel ? "ON" : "OFF"}</button>
+        <button onclick="speakZh('${escapeHtml(w.hanzi)}')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300">🔊 Écouter</button>
+      </div>
+
+      <div class="relative w-full h-64 bg-white dark:bg-slate-900 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 overflow-hidden calligraphy-grid">
+        <div id="random-draw-reveal" class="${(drawSession.showModel || drawSession.revealed) ? '' : 'hidden'} absolute inset-0 flex items-center justify-center font-zh font-bold text-slate-200 dark:text-slate-800 pointer-events-none select-none" style="font-size:${Array.from(w.hanzi).length > 1 ? '6rem' : '11rem'};line-height:1;">${escapeHtml(w.hanzi)}</div>
+        <canvas id="random-draw-canvas" class="w-full h-full touch-none relative z-10"></canvas>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="clearRandomCanvas()" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Effacer</button>
+        <button onclick="revealRandomDraw()" id="btn-reveal-random" class="py-3 rounded-xl bg-blue-500 text-white font-bold text-sm">Voir la réponse</button>
+      </div>
+
+      <button onclick="startRandomDrawFromCarnet();" class="btn-duo w-full bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-blue text-sm">🎲 Autre mot aléatoire</button>
+    </div>`;
+
+  setTimeout(initRandomCanvas, 50);
+}
+
+function toggleRandomModel() {
+  if (!drawSession || drawSession.mode !== "random") return;
+  drawSession.showModel = !drawSession.showModel;
+  const reveal = document.getElementById("random-draw-reveal");
+  if (reveal) reveal.classList.toggle("hidden", !(drawSession.showModel || drawSession.revealed));
+  const btn = document.getElementById("btn-random-model");
+  if (btn) btn.textContent = `👁 Modèle: ${drawSession.showModel ? "ON" : "OFF"}`;
+}
+
+function revealRandomDraw() {
+  if (!drawSession || drawSession.mode !== "random") return;
+  drawSession.revealed = true;
+  const reveal = document.getElementById("random-draw-reveal");
+  if (reveal) reveal.classList.remove("hidden");
+  const w = drawSession.currentWord;
+  if (w) speakZh(w.hanzi);
+}
+
+function initRandomCanvas() {
+  const canvas = document.getElementById("random-draw-canvas");
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (rect.width === 0) { setTimeout(initRandomCanvas, 100); return; }
+  canvas.width = rect.width; canvas.height = rect.height;
+  const ctx = canvas.getContext("2d");
+  ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  drawSession.ctx = ctx; drawSession.isDrawing = false;
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - r.left, y: cy - r.top };
+  };
+  const start = (e) => { e.preventDefault(); drawSession.isDrawing = true; ctx.strokeStyle = state.settings.darkMode ? "#f8fafc" : "#0f172a"; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+  const draw = (e) => { if (!drawSession.isDrawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  const stop = () => { drawSession.isDrawing = false; };
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", draw);
+  canvas.addEventListener("mouseup", stop);
+  canvas.addEventListener("mouseleave", stop);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", draw, { passive: false });
+  canvas.addEventListener("touchend", stop);
+}
+
+function clearRandomCanvas() {
+  if (!drawSession || !drawSession.ctx) return;
+  const canvas = document.getElementById("random-draw-canvas");
+  drawSession.ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function closeDrawModal() {
+  document.getElementById("draw-modal").classList.add("hidden");
+  drawSession = null;
+}
+
+function renderDrawTest() {
+  if (!drawSession) return;
+  if (drawSession.mode === "random") { renderRandomDrawTest(); return; }
+  const body = document.getElementById("draw-modal-body");
+  const total = drawSession.total;
+  if (drawSession.idx >= total) {
+    const score = drawSession.correct;
+    state.drawDate = todayKey();
+    addXP(score * 3);
+    saveState();
+    body.innerHTML = `
+      <div class="text-center space-y-4 py-3">
+        <div class="text-6xl">🎨</div>
+        <div><h4 class="text-lg font-extrabold">Test terminé !</h4><p class="text-sm text-slate-500 mt-1">${score} / ${total} caractères bien dessinés</p></div>
+        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-full font-extrabold"><span>⚡</span>+${score * 3} XP</div>
+        <button onclick="closeDrawModal(); updateHeaderAndHome();" class="btn-duo w-full bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-btn-emerald">Terminer</button>
+      </div>`;
+    updateHeaderAndHome();
+    return;
+  }
+  const w = drawSession.queue[drawSession.idx];
+  const pct = Math.round((drawSession.idx / total) * 100);
+  body.innerHTML = `
+    <div class="space-y-3">
+      <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-rose-500 rounded-full transition-all" style="width:${pct}%"></div></div>
+      <div class="flex justify-between text-xs font-bold text-slate-500">
+        <span>Caractère ${drawSession.idx + 1} / ${total}</span>
+        <span class="text-emerald-600">✓ ${drawSession.correct}</span>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-4 text-center space-y-1">
+        <p class="text-xs font-bold text-slate-500">Dessine ce mot</p>
+        <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">${escapeHtml(w.fr)}</p>
+        <p class="text-sm font-bold">${renderColoredPinyin(w.pinyin)}</p>
+        <p class="text-[11px] text-slate-500 italic">${Array.from(w.hanzi).length} caractère${Array.from(w.hanzi).length>1?'s':''}</p>
+      </div>
+      <div class="relative w-full h-64 bg-white dark:bg-slate-900 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 overflow-hidden calligraphy-grid">
+        <div id="draw-reveal" class="hidden absolute inset-0 flex items-center justify-center font-zh font-bold text-slate-200 dark:text-slate-800 pointer-events-none select-none" style="font-size:${Array.from(w.hanzi).length > 1 ? '6rem' : '11rem'};line-height:1;">${escapeHtml(w.hanzi)}</div>
+        <canvas id="daily-draw-canvas" class="w-full h-full touch-none relative z-10"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="clearDailyCanvas()" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Effacer</button>
+        <button onclick="revealDailyDraw()" id="btn-reveal-daily" class="py-3 rounded-xl bg-blue-500 text-white font-bold text-sm">Voir la réponse</button>
+      </div>
+      <div id="daily-draw-grade" class="hidden space-y-2 pt-1">
+        <p class="text-center text-xs font-bold text-slate-500">Comment c'était ?</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="gradeDailyDraw(false)" class="py-3 rounded-xl bg-rose-500 text-white font-extrabold text-sm shadow-btn-rose btn-duo">À revoir</button>
+          <button onclick="gradeDailyDraw(true)" class="py-3 rounded-xl bg-emerald-500 text-white font-extrabold text-sm shadow-btn-emerald btn-duo">Je savais ✓</button>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(initDailyCanvas, 50);
+}
+
+function initDailyCanvas() {
+  const canvas = document.getElementById("daily-draw-canvas");
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (rect.width === 0) { setTimeout(initDailyCanvas, 100); return; }
+  canvas.width = rect.width; canvas.height = rect.height;
+  const ctx = canvas.getContext("2d");
+  ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  drawSession.ctx = ctx; drawSession.isDrawing = false;
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - r.left, y: cy - r.top };
+  };
+  const start = (e) => { e.preventDefault(); drawSession.isDrawing = true; ctx.strokeStyle = state.settings.darkMode ? "#f8fafc" : "#0f172a"; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+  const draw = (e) => { if (!drawSession.isDrawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  const stop = () => { drawSession.isDrawing = false; };
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", draw);
+  canvas.addEventListener("mouseup", stop);
+  canvas.addEventListener("mouseleave", stop);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", draw, { passive: false });
+  canvas.addEventListener("touchend", stop);
+}
+function clearDailyCanvas() {
+  if (!drawSession || !drawSession.ctx) return;
+  const canvas = document.getElementById("daily-draw-canvas");
+  drawSession.ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+function revealDailyDraw() {
+  document.getElementById("draw-reveal").classList.remove("hidden");
+  document.getElementById("btn-reveal-daily").classList.add("hidden");
+  document.getElementById("daily-draw-grade").classList.remove("hidden");
+  const w = drawSession.queue[drawSession.idx];
+  speakZh(w.hanzi);
+}
+function gradeDailyDraw(correct) { if (correct) drawSession.correct++; drawSession.idx++; renderDrawTest(); }
+
+// ---------- RÉVISION ----------
+function pickWeighted(count) {
+  const carnet = state.customWords;
+  if (carnet.length === 0) return [];
+  const pool = carnet.map(w => ({ ...w, _progress: getWordProgress(w.hanzi) }));
+  const selected = [];
+  const n = Math.min(count, pool.length);
+  for (let i = 0; i < n; i++) {
+    let total = 0;
+    const weights = pool.map(w => {
+      let wgt = Math.pow(6 - Math.min(w._progress.mastery, 5), 2) * 3;
+      if (!w._progress.nextReview || w._progress.nextReview <= Date.now()) wgt *= 2.2;
+      else wgt *= 0.25;
+      total += wgt; return wgt;
+    });
+    let r = Math.random() * total, idx = 0;
+    for (let j = 0; j < weights.length; j++) { r -= weights[j]; if (r <= 0) { idx = j; break; } }
+    selected.push(pool.splice(idx, 1)[0]);
+  }
+  return selected;
+}
+function startReviewSession() {
+  if (state.customWords.length === 0) { showToast("Ton carnet est vide ! Termine une leçon."); return; }
+  reviewQueue = pickWeighted(state.settings.sessionSize);
+  currentReviewIndex = 0; sessionEarnedXP = 0;
+  document.getElementById("revise-intro").classList.add("hidden");
+  document.getElementById("revise-done").classList.add("hidden");
+  document.getElementById("revise-active").classList.remove("hidden");
+  renderReviewCard();
+}
+function quitReviewSession() {
+  document.getElementById("revise-active").classList.add("hidden");
+  document.getElementById("revise-intro").classList.remove("hidden");
+}
+function renderReviewCard() {
+  const w = reviewQueue[currentReviewIndex];
+  const total = reviewQueue.length;
+  const pct = Math.round((currentReviewIndex / total) * 100);
+  document.getElementById("revise-progress-bar").style.width = `${pct}%`;
+  document.getElementById("revise-counter").textContent = `${currentReviewIndex + 1}/${total}`;
+  document.getElementById("revise-cat-badge").textContent = w.cat || "custom";
+  const p = getWordProgress(w.hanzi);
+  document.getElementById("revise-mastery-badge").textContent = `Niveau ${p.mastery}/5`;
+  document.getElementById("revise-hanzi").innerHTML = renderColoredHanzi(w.hanzi, w.pinyin);
+  document.getElementById("revise-pinyin").innerHTML = renderColoredPinyin(w.pinyin);
+  document.getElementById("revise-fr").textContent = w.fr;
+  document.getElementById("revise-note").textContent = w.note || "";
+  const exBox = document.getElementById("revise-example-box");
+  if (w.example) {
+    exBox.classList.remove("hidden");
+    document.getElementById("revise-example").innerHTML = toRubyHtml(w.example);
+    document.getElementById("revise-example-fr").textContent = w.exampleFr || "";
+  } else exBox.classList.add("hidden");
+  document.getElementById("revise-pinyin").classList.add("hidden");
+  document.getElementById("revise-meaning").classList.add("hidden");
+  document.getElementById("btn-toggle-pinyin").textContent = "👁 Pinyin";
+  document.getElementById("btn-toggle-meaning").textContent = "👁 Traduction";
+}
+function toggleReveal(type) {
+  if (type === "pinyin") {
+    const el = document.getElementById("revise-pinyin");
+    const h = el.classList.toggle("hidden");
+    document.getElementById("btn-toggle-pinyin").textContent = h ? "👁 Pinyin" : "🙈 Cacher";
+  } else {
+    const el = document.getElementById("revise-meaning");
+    const h = el.classList.toggle("hidden");
+    document.getElementById("btn-toggle-meaning").textContent = h ? "👁 Traduction" : "🙈 Cacher";
+  }
+}
+function speakCurrentReview() { const w = reviewQueue[currentReviewIndex]; if (w) speakZh(w.hanzi); }
+function gradeCurrentCard(grade) {
+  const cur = reviewQueue[currentReviewIndex];
+  const p = getWordProgress(cur.hanzi);
+  const day = 86400000;
+  if (grade === "again") {
+    p.mastery = Math.max(0, p.mastery - 1); p.interval = 0; p.nextReview = 0;
+    reviewQueue.push(cur); showToast("On le revoit à la fin 💪");
+  } else if (grade === "medium") {
+    p.mastery = Math.min(5, p.mastery + 1); p.interval = Math.max(1, p.interval + 1);
+    p.nextReview = Date.now() + p.interval * day; sessionEarnedXP += 10; state.todayReviewedCount += 1;
+  } else {
+    p.mastery = Math.min(5, p.mastery + 2); p.interval = p.interval === 0 ? 3 : p.interval * 2;
+    p.nextReview = Date.now() + p.interval * day; sessionEarnedXP += 15; state.todayReviewedCount += 1;
+  }
+  saveState(); currentReviewIndex++;
+  if (currentReviewIndex >= reviewQueue.length) {
+    addXP(sessionEarnedXP);
+    document.getElementById("revise-active").classList.add("hidden");
+    document.getElementById("revise-done").classList.remove("hidden");
+    document.getElementById("revise-earned-xp").textContent = `+${sessionEarnedXP} XP`;
+  } else renderReviewCard();
+}
+
+// ---------- CHAT (purge 24h + contexte 15 messages) ----------
+function pruneOldChatMessages() {
+  if (!Array.isArray(state.chatHistory) || state.chatHistory.length === 0) return false;
+  const now = Date.now();
+  const before = state.chatHistory.length;
+  state.chatHistory = state.chatHistory.filter(m => {
+    const ts = m.timestamp || now;
+    return (now - ts) < CHAT_RETENTION_MS;
+  });
+  if (state.chatHistory.length > CHAT_STORAGE_LIMIT) {
+    state.chatHistory = state.chatHistory.slice(-CHAT_STORAGE_LIMIT);
+  }
+  const changed = state.chatHistory.length !== before;
+  if (changed) saveState();
+  return changed;
+}
+
+function renderChat() {
+  pruneOldChatMessages();
+  const box = document.getElementById("chat-messages");
+  if (!state.chatHistory) state.chatHistory = [];
+  if (state.chatHistory.length === 0) {
+    box.innerHTML = `<div class="text-center py-6 px-4 space-y-2"><div class="text-5xl">🇨🇳</div><p class="text-sm font-bold">Ton prof IA est prêt</p><p class="text-xs text-slate-500">Vocabulaire connu uniquement. Pose des questions sur la Chine, la langue, la culture…</p></div>`;
+  } else {
+    box.innerHTML = state.chatHistory.map(m => {
+      if (m.role === "user") return `<div class="flex justify-end"><div class="bg-purple-500 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[80%] text-sm">${escapeHtml(m.content)}</div></div>`;
+      return `<div class="flex justify-start"><div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[85%] text-sm leading-relaxed">${parseChatWithPinyin(m.content)}</div></div>`;
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+  document.getElementById("chat-api-warning").classList.toggle("hidden", !!(state.settings.deepseekApiKey && state.settings.deepseekApiKey.startsWith("sk-")));
+  const sugg = ["Comment dire bonjour ?", "Parle-moi de la nourriture chinoise", "Explique-moi les tons", "Que faire à Pékin ?"];
+  document.getElementById("chat-suggestions").innerHTML = sugg.map(s => `<button onclick="document.getElementById('chat-input').value='${s}'; sendChatMessage();" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300">${s}</button>`).join("");
+  updateChatKnownInfo();
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById("chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+  if (!state.settings.deepseekApiKey || !state.settings.deepseekApiKey.startsWith("sk-")) { showToast("Configure ta clé API dans ⚙️"); return; }
+
+  pruneOldChatMessages();
+  state.chatHistory.push({ role: "user", content: text, timestamp: Date.now() });
+  input.value = ""; renderChat();
+
+  const btn = document.getElementById("chat-send-btn");
+  btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>`;
+  const knownVocab = state.customWords.map(w => w.hanzi).join("、") || "(débutant)";
+  const level = getCurrentHSKLevel();
+  const sp = `Tu es un professeur de chinois natif. Élève français prépare voyage en Chine dans 3 mois. Niveau HSK ${level}. Vocabulaire connu : ${knownVocab}
+
+RÈGLES :
+1. Chinois : uniquement vocabulaire connu + 1-2 nouveaux mots expliqués en français.
+2. Réponds en français avec les caractères chinois quand pertinent.
+3. Concis : 3-6 phrases.
+4. Écris les mots chinois SANS espaces entre les caractères : 你好 (pas 你 好), 谢谢 (pas 谢 谢).
+
+⚠️ FORMAT : écris le chinois normalement sans crochets, l'app génère automatiquement le pinyin sous chaque caractère.`;
+
+  const messages = [
+    { role: "system", content: sp },
+    ...state.chatHistory.slice(-CHAT_CONTEXT_LIMIT).map(m => ({ role: m.role, content: m.content }))
+  ];
+  try {
+    const reply = await callDeepSeek(messages, 800, 0.7);
+    state.chatHistory.push({ role: "assistant", content: reply || "(vide)", timestamp: Date.now() });
+    if (state.chatHistory.length > CHAT_STORAGE_LIMIT) state.chatHistory = state.chatHistory.slice(-CHAT_STORAGE_LIMIT);
+    saveState(); renderChat();
+  } catch (e) {
+    showToast("❌ " + e.message.slice(0, 50));
+    state.chatHistory.push({ role: "assistant", content: "Erreur. Vérifie ta clé API.", timestamp: Date.now() });
+    renderChat();
+  } finally { btn.disabled = false; btn.textContent = "→"; }
+}
+
+function clearChat() {
+  if (!confirm("Effacer tout l'historique ?")) return;
+  state.chatHistory = []; saveState(); renderChat(); showToast("Effacé");
+}
+
+// ---------- CARNET ----------
+function renderNotebook() {
+  const q = (document.getElementById("notebook-search").value || "").trim().toLowerCase();
+  const filtered = state.customWords.filter(w => {
+    if (!q) return true;
+    return (w.hanzi && w.hanzi.includes(q)) || (w.pinyin && w.pinyin.toLowerCase().includes(q)) || (w.fr && w.fr.toLowerCase().includes(q));
+  });
+  document.getElementById("notebook-count").textContent = state.customWords.length;
+  const list = document.getElementById("notebook-list");
+  if (filtered.length === 0) {
+    list.innerHTML = `<p class="text-center text-sm text-slate-400 py-10">${state.customWords.length === 0 ? "Carnet vide. Termine une leçon ou ajoute un mot." : "Aucun résultat."}</p>`;
+    return;
+  }
+  list.innerHTML = filtered.slice(0, 500).map(w => {
+    const isEditable = w.source !== "lesson";
+    return `
+      <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 flex items-center gap-3">
+        <button onclick="speakZh('${escapeHtml(w.hanzi)}')" class="w-10 h-10 shrink-0 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 flex items-center justify-center text-lg">🔊</button>
+        <div class="flex-1 min-w-0">
+          <div class="text-xl font-zh font-bold">${renderRuby(w.hanzi, w.pinyin)}</div>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate mt-1">${escapeHtml(w.fr)}</p>
+          ${w.example ? `<p class="text-[11px] text-slate-500 mt-1 font-zh">${toRubyHtml(w.example)}</p><p class="text-[11px] text-slate-400 italic">${escapeHtml(w.exampleFr || "")}</p>` : ""}
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHtml(w.source || w.cat || "custom")}</span>
+            <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">★ ${getWordProgress(w.hanzi).mastery}/5</span>
+          </div>
+        </div>
+        ${isEditable ? `<div class="flex flex-col gap-1 shrink-0">
+          <button onclick="openWordModal(${w.id || 0})" class="text-xs px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700">✏️</button>
+          <button onclick="deleteCustomWord(${w.id || 0})" class="text-xs px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-600">🗑</button>
+        </div>` : ""}
+      </div>`;
+  }).join("");
+}
+function openWordModal(id = null) {
+  const modal = document.getElementById("word-modal");
+  document.getElementById("word-id").value = id || "";
+  if (id) {
+    const w = state.customWords.find(x => x.id === id);
+    if (!w) return;
+    document.getElementById("word-modal-title").textContent = "Modifier";
+    document.getElementById("word-hanzi").value = w.hanzi;
+    document.getElementById("word-pinyin").value = w.pinyin;
+    document.getElementById("word-fr").value = w.fr;
+    document.getElementById("word-cat").value = w.cat || "custom";
+    document.getElementById("word-note").value = w.note || "";
+  } else {
+    document.getElementById("word-modal-title").textContent = "Ajouter un mot";
+    document.getElementById("word-hanzi").value = "";
+    document.getElementById("word-pinyin").value = "";
+    document.getElementById("word-fr").value = "";
+    document.getElementById("word-cat").value = "custom";
+    document.getElementById("word-note").value = "";
+  }
+  modal.classList.remove("hidden");
+}
+function closeWordModal() { document.getElementById("word-modal").classList.add("hidden"); }
+function saveWordForm(e) {
+  e.preventDefault();
+  const id = document.getElementById("word-id").value;
+  const entry = {
+    hanzi: document.getElementById("word-hanzi").value.trim(),
+    pinyin: document.getElementById("word-pinyin").value.trim(),
+    fr: document.getElementById("word-fr").value.trim(),
+    cat: document.getElementById("word-cat").value,
+    note: document.getElementById("word-note").value.trim()
+  };
+  if (id) {
+    const w = state.customWords.find(x => x.id === Number(id));
+    if (w) Object.assign(w, entry);
+    showToast("Mot modifié !");
+  } else {
+    state.customWords.unshift({ id: Date.now(), ...entry, example: "", exampleFr: "", source: "manual", mastery: 0, interval: 0, nextReview: 0 });
+    showToast("Mot ajouté !");
+  }
+  saveState(); closeWordModal(); renderNotebook(); updateHeaderAndHome();
+}
+function deleteCustomWord(id) {
+  if (!confirm("Supprimer ce mot ?")) return;
+  state.customWords = state.customWords.filter(w => w.id !== id);
+  saveState(); renderNotebook(); updateHeaderAndHome();
+  showToast("Supprimé");
+}
+
+// ---------- RÉGLAGES ----------
+function openSettings() {
+  document.getElementById("setting-api-key").value = state.settings.deepseekApiKey || "";
+  document.getElementById("setting-departure").value = state.settings.departureDate || "";
+  document.getElementById("setting-tone-colors").checked = state.settings.toneColors;
+  document.getElementById("setting-dark-mode").checked = state.settings.darkMode;
+  applySettingsUI();
+  document.getElementById("settings-modal").classList.remove("hidden");
+}
+function closeSettings() { document.getElementById("settings-modal").classList.add("hidden"); }
+function applySettingsUI() {
+  [10, 15, 20].forEach(sz => {
+    const btn = document.getElementById(`size-btn-${sz}`);
+    if (!btn) return;
+    btn.classList.toggle("bg-emerald-500", state.settings.sessionSize === sz);
+    btn.classList.toggle("text-white", state.settings.sessionSize === sz);
+  });
+  document.documentElement.classList.toggle("dark", state.settings.darkMode);
+}
+function saveApiKey() {
+  const key = document.getElementById("setting-api-key").value.trim();
+  state.settings.deepseekApiKey = key;
+  saveState(); showToast(key ? "Clé enregistrée !" : "Clé effacée");
+}
+function saveDepartureDate(v) { state.settings.departureDate = v; saveState(); updateHeaderAndHome(); }
+function toggleToneColors(v) { state.settings.toneColors = v; saveState(); updateHeaderAndHome(); renderNotebook(); renderChat(); }
+function toggleDarkMode(v) { state.settings.darkMode = v; document.documentElement.classList.toggle("dark", v); saveState(); }
+function setSessionSize(sz) { state.settings.sessionSize = sz; saveState(); applySettingsUI(); updateHeaderAndHome(); showToast(`Sessions : ${sz} mots`); }
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `hanzigo-${todayKey()}.json`; a.click();
+  URL.revokeObjectURL(url); showToast("Exporté !");
+}
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imp = JSON.parse(ev.target.result);
+      if (!Array.isArray(imp.customWords)) throw new Error("invalide");
+      state = { ...state, ...imp, settings: { ...state.settings, ...(imp.settings || {}) } };
+      saveState(); applySettingsUI(); updateHeaderAndHome(); renderNotebook();
+      showToast("Import réussi !");
+    } catch (err) { showToast("Fichier invalide"); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+function openResetModal() { document.getElementById("reset-modal").classList.remove("hidden"); }
+function closeResetModal() { document.getElementById("reset-modal").classList.add("hidden"); }
+function confirmReset() {
+  const savedKey = state.settings.deepseekApiKey;
+  localStorage.removeItem(STORAGE_KEY);
+  state = {
+    hsk: { completedUnits: [] }, wordProgress: {}, customWords: [],
+    xp: 0, streak: 0, lastStudyDate: null, todayReviewedCount: 0,
+    cultureDate: null, cultureItem: null, drawDate: null,
+    batch: { lastRunDate: null, pendingWords: [] },
+    chatHistory: [], migrated_v7: true,
+    settings: { deepseekApiKey: savedKey, toneColors: true, darkMode: false, sessionSize: 10, departureDate: null }
+  };
+  saveState(); closeResetModal(); applySettingsUI(); updateHeaderAndHome(); renderNotebook();
+  showToast("Réinitialisé");
+}
+
+// ---------- INIT ----------
+window.addEventListener("DOMContentLoaded", async () => {
+  loadState();
+  pruneOldChatMessages();
+  applySettingsUI();
+  updateHeaderAndHome();
+  renderNotebook();
+  await ensureDailyCulture();
+  await processPendingBatchIfNeeded();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    pruneOldChatMessages();
+    ensureDailyCulture();
+    processPendingBatchIfNeeded();
+  }
+});
+setInterval(() => { pruneOldChatMessages(); }, 60 * 60 * 1000);
+</script>
+</body>
+</html>
